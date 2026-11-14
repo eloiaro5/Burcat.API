@@ -2,10 +2,14 @@ using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using BurcatProtocol.Transactions;
 
+using System.ComponentModel;
+
 namespace Burcat.API.Media
 {
     [BurcatIdentity("f835b971-a090-44fd-a5e7-5e3c8755cec9")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateRepostPost))]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Description("A post that shares another post with an added title and message.")]
     public class PostRepost : BurcatObject, IPost
     {
         public BurcatIdentifier<Member> Owner { get; }
@@ -21,6 +25,8 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [BurcatContentDeletion]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()
         {
@@ -33,7 +39,7 @@ namespace Burcat.API.Media
         public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
         public bool ShouldDelete(BurcatIdentifier<Member>? member) => false;
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Politeness, Faction, Title, Message, Post, Tags, PostDate];
     }

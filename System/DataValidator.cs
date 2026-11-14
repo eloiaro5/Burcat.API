@@ -1,4 +1,4 @@
-﻿﻿using Burcat.API.Development;
+﻿using Burcat.API.Development;
 using Burcat.API.Media;
 using Burcat.API.System;
 using BurcatProtocol;
@@ -15,7 +15,9 @@ namespace Burcat.API
         /// <summary>Requires an existing, unexpired session belonging to a non-banned moderator.</summary>
         public static ValidationResult? ValidateModeratorSession(Session? session)
         {
-            if (session is null) return new("An active moderator session is required.");
+            Session? authenticated = InterfaceOptions.LocalSession.Value;
+            if (session is null || authenticated is null || authenticated.Identifier != session.Identifier || authenticated.Owner != session.Owner)
+                return new("The request must be authenticated with this moderator session.");
             Session? current = InterfaceOptions.TryFind<Session>(session);
             if (current is null || current.Token != session.Token || current.Owner != session.Owner || current.EndTime <= DateTime.Now)
                 return new("An active moderator session is required.");
@@ -33,12 +35,12 @@ namespace Burcat.API
         }
 
         /// <summary>Requires a report target that exists in one of the supported entity tables.</summary>
-        public static ValidationResult? ValidateReportTarget(IReport report) => InterfaceOptions.TryFindReportable(report.Accused.Value) is null
+        public static ValidationResult? ValidateReportTarget(IReport report) => Burcat.API.System.ReportableLookup.TryFindReportable(report.Accused.Value) is null
             ? new("The report target does not exist.") : ValidationResult.Success;
 
         public static ValidationResult? ValidatePolitenessReport(ReportPoliteness report)
         {
-            IReport.IReportable? target = InterfaceOptions.TryFindReportable(report.Accused.Value);
+            IReport.IReportable? target = Burcat.API.System.ReportableLookup.TryFindReportable(report.Accused.Value);
             if (target is null) return new("The report target does not exist.");
             if (GetReportOwner(target) == report.Reporter) return new("You cannot report your own content.");
             Politeness expected = InterfaceOptions.Find(report.ExpectedPoliteness);
@@ -49,7 +51,7 @@ namespace Burcat.API
         }
         public static ValidationResult? ValidateCopyrightReport(ReportCopyright report)
         {
-            IReport.IReportable? target = InterfaceOptions.TryFindReportable(report.Accused.Value);
+            IReport.IReportable? target = Burcat.API.System.ReportableLookup.TryFindReportable(report.Accused.Value);
             if (target is null) return new("The report target does not exist.");
             if (GetReportOwner(target) == report.Reporter) return new("You cannot report your own content.");
             else return ValidationResult.Success;
@@ -80,3 +82,4 @@ namespace Burcat.API
         };
     }
 }
+

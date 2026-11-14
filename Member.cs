@@ -10,12 +10,16 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.InteropServices;
 using System.Text;
 
+using System.ComponentModel;
+
 namespace Burcat.API
 {
     [BurcatIdentity("b83de0f1-71b1-4fdc-9023-7605c87cc896")]
     [BurcatUnique(nameof(Email))]
     [BurcatUnique(nameof(Username))]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMemberModeration))]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+    [Description("A member's account, profile, preferences, and account status.")]
     public abstract class Member : BurcatObject, IInterfaceObject, IPublisher, IProfile, Burcat.API.System.IReport.IReportable
     {
         [AtomicAction]
@@ -65,21 +69,31 @@ namespace Burcat.API
 
         /// <summary>Gets the follow relationship from this member to <paramref name="target" />, if one exists.</summary>
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public MemberFollow? GetFollow(BurcatIdentifier<Member> target) => InterfaceOptions.Provider.Get<MemberFollow>().FirstOrDefault(follow => follow.From == this && follow.To == target);
 
         /// <summary>Gets the ban relationship from this member to <paramref name="target" />, if one exists.</summary>
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public MemberBan? GetBan(BurcatIdentifier<Member> target) => InterfaceOptions.Provider.Get<MemberBan>().FirstOrDefault(ban => ban.From == this && ban.To == target);
 
         /// <summary>Determines whether this member follows <paramref name="target" />.</summary>
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public bool IsFollowing(BurcatIdentifier<Member> target) => GetFollow(target) is not null;
 
         /// <summary>Determines whether this member has banned <paramref name="target" />.</summary>
         [AtomicAction]
-        public bool HasBanned(BurcatIdentifier<Member> target) => GetBan(target) is not null;
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        public bool HasBanned(BurcatIdentifier<Member> target)
+        {
+            if (InterfaceOptions.LocalSession.Value?.Owner.Value != Identifier)
+                throw new UnauthorizedAccessException("Only the member can inspect their bans.");
+            return GetBan(target) is not null;
+        }
 
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public Pseudonym? GetPseudonym(Politeness tolerance) => (
             from ps in InterfaceOptions.Provider.Get<Pseudonym>()
             join p in InterfaceOptions.Provider.Get<Politeness>() on (Guid)ps.Politeness equals p.Identifier
@@ -87,6 +101,7 @@ namespace Burcat.API
             select new { Pseudonym = ps, Politeness = p}).AsEnumerable().FirstOrDefault(pseudonym => pseudonym.Politeness <= tolerance)?.Pseudonym;
 
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public Image? GetIcon(Politeness tolerance) => (
             from fi in InterfaceOptions.Provider.Get<MemberIconography>()
             join i in InterfaceOptions.Provider.Get<Image>() on (Guid)fi.Icon equals i.Identifier
@@ -95,6 +110,7 @@ namespace Burcat.API
             select new { Image = i, Politeness = p }).AsEnumerable().FirstOrDefault(pseudonym => pseudonym.Politeness <= tolerance)?.Image;
 
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public BurcatList<IPost> GetPosts()
         {
             Politeness tolerance = Tolerance is BurcatIdentifier<Politeness> tID ? InterfaceOptions.Find(tID) : Politeness.GetNewMaximum(this);
@@ -109,6 +125,7 @@ namespace Burcat.API
                 .AsEnumerable().Where(value => value.Politeness <= tolerance).Select(value => value.Post);
 
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public ListSet<Faction> GetPostingFactions()
         {
             IBurcatQueryProvider provider = InterfaceOptions.Provider;
@@ -134,8 +151,8 @@ namespace Burcat.API
         public bool ShouldCreate(BurcatIdentifier<Member>? member) => false;
         public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldManage(member);
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => Identifier == member?.Value;
+        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => Identifier == member?.Value;
 
         public override object?[] GetBurcatConstructionValues() => [Email, Username];
     }

@@ -2,10 +2,14 @@ using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using BurcatProtocol.Transactions;
 
+using System.ComponentModel;
+
 namespace Burcat.API.Media
 {
     [BurcatIdentity("ba3bfef2-9340-4d7b-a3e3-eb36021fb26d")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateImagePost))]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Description("A post that shares an image with a title, message, and tags.")]
     public class PostImage : BurcatObject, IPost
     {
         public BurcatIdentifier<Member> Owner { get; }
@@ -22,6 +26,8 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [BurcatContentDeletion]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()
         {
@@ -35,7 +41,7 @@ namespace Burcat.API.Media
         public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
         public bool ShouldDelete(BurcatIdentifier<Member>? member) => false;
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Image, Politeness, Faction, Title, Message, Tags, PostDate];
     }

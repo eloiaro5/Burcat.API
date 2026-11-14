@@ -8,9 +8,13 @@ using SixLabors.ImageSharp.Processing;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.InteropServices;
 
+using System.ComponentModel;
+
 namespace Burcat.API
 {
     [BurcatIdentity("ef10c94a-3577-407c-976a-17b49d107fb8")]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Description("A video shared as part of content on Burcat.")]
     public class Video : BurcatObject, IInterfaceObject
     {
         [NotBurcatInvokable]
@@ -29,12 +33,15 @@ namespace Burcat.API
         public Video(BurcatIdentifier<Member> creator, BurcatIdentifier<Politeness> politeness) { Creator = creator; Politeness = politeness; }
 
         [ParameterlessRollbackAction(nameof(DeleteVideo))]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Modify)]
         public void SetVideo(byte[] data)
         {
             if (ValidateVideo(data)) File.WriteAllBytes($"{VideosPath}{Identifier}.mp4", data);
             else throw new ArgumentException("The data is not from a MP4 video", nameof(data));
         }
 
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [Burcat.API.Media.BurcatMediaDeletion]
         public virtual void DeleteVideo()
         {
             if (File.Exists($"{VideosPath}{Identifier}.mp4"))
@@ -42,6 +49,7 @@ namespace Burcat.API
         }
 
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public virtual int GetVideoLength()
         {
             if (File.Exists($"{VideosPath}{Identifier}.mp4")) return FFProbe.Analyse($"{VideosPath}{Identifier}.mp4").Duration.Seconds;
@@ -49,6 +57,7 @@ namespace Burcat.API
         }
 
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public virtual byte[] GetVideo(int fromSecond, int toSecond)
         {
             if (!File.Exists($"{VideosPath}{Identifier}.mp4")) throw new FileNotFoundException("The video does not exist");
@@ -72,17 +81,18 @@ namespace Burcat.API
         }
 
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
         public virtual byte[] GetVideo()
         {
             if (File.Exists($"{VideosPath}{Identifier}.png")) return File.ReadAllBytes($"{VideosPath}{Identifier}.mp4");
             else throw new FileNotFoundException("The video does not exist");
         }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldManage(member);
+        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
         public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldManage(member);
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => Creator == member;
+        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => Creator == member;
 
         public override object?[] GetBurcatConstructionValues() => [Creator, Politeness];
     }

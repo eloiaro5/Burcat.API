@@ -2,11 +2,15 @@ using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using BurcatProtocol.Transactions;
 
+using System.ComponentModel;
+
 namespace Burcat.API
 {
     [BurcatIdentity("33e00867-4213-4102-94b6-916d8c940992")]
     [BurcatUnique(nameof(Faction), nameof(Member))]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateFactionRoleAssignment))]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Description("A member's place in a faction and their assigned role.")]
     public class FactionMembership : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<Faction> Faction { get; }
@@ -24,7 +28,7 @@ namespace Burcat.API
         public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
         public bool ShouldDelete(BurcatIdentifier<Member>? member) => member is not null && (Member == member || InterfaceOptions.Find(Faction).Owner == member || (from m in InterfaceOptions.Provider.Get<FactionMembership>() join r in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)m.Role equals r.Identifier where m.Member == member && r.Faction == Faction && r.CanManageUsers == true select true).Any());
-        public bool ShouldManage(BurcatIdentifier<Member>? member)
+        public bool ShouldModify(BurcatIdentifier<Member>? member)
         {
             if (member is null) return false;
 
@@ -37,7 +41,7 @@ namespace Burcat.API
             if (!managerRole.CanManageRoles || faction.Owner == Member) return false;
 
             FactionMembership? current = InterfaceOptions.TryFind<FactionMembership>(this);
-            if (current is null || current.Role == Role) return false;
+            if (current is null) return false;
 
             if (Role is BurcatIdentifier<FactionRole> destinationID)
             {

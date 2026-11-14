@@ -42,6 +42,10 @@ namespace Burcat.API
             if (current is not null && (current.Faction != membership.Faction || current.Member != membership.Member))
                 return new("An existing membership's faction and member cannot be changed.");
 
+            if (current is not null && current.Role != membership.Role && InterfaceOptions.LocalSession.Value is Session session
+                && !membership.ShouldModify(session.Owner))
+                return new("The member cannot assign the requested role.");
+
             if (membership.Role is BurcatIdentifier<FactionRole> roleID)
             {
                 FactionRole? role = InterfaceOptions.TryFind(roleID);

@@ -9,10 +9,14 @@ using System.Runtime.InteropServices;
 using System.Text;
 using static System.Collections.Specialized.BitVector32;
 
+using System.ComponentModel;
+
 namespace Burcat.API.System
 {
     [BurcatIdentity("860d6c84-e3ba-412e-a708-01a08ffd75c0")]
     [BurcatUnique(nameof(Name))]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+    [Description("A country and its standard identifying codes.")]
     public class Country : BurcatObject, IInterfaceObject
     {
         [Length(1, 64)]
@@ -25,8 +29,8 @@ namespace Burcat.API.System
         public Country(string name) { Name = name; }
 
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldManage(member);
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevOps.GetGrade(memberID) is DevOpsGrade type && (type & DevOpsGrade.System) == DevOpsGrade.System;
+        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevOps.GetGrade(memberID) is DevOpsGrade type && (type & DevOpsGrade.System) == DevOpsGrade.System;
         public override object?[] GetBurcatConstructionValues() => [Name];
     }
 }

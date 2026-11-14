@@ -1,6 +1,8 @@
 using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using Burcat.API.Media;
+using Burcat.API.Development;
+using System.Reflection;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -22,25 +24,28 @@ namespace Burcat.API
     [BurcatIdentity("d6c84fbc-10b8-49ec-9eb4-e639223b8613")]
     public static class InterfaceOptions
     {
-        /// <summary>Finds a message in its concrete comment or post table, or returns null when absent.</summary>
-        public static IMessage? TryFindMessage(Guid identifier)
-            => Provider.Get<CommentMessage>().FirstOrDefault(comment => comment.Identifier == identifier) as IMessage
-                ?? Queries.TryFind(Provider, identifier);
+        /// <summary>Whether a class permits the requested application operation, including inherited declarations.</summary>
+        [NotBurcatInvokable]
+        public static bool IsApplicationPermissionAllowed(Type type, PermissionLevel operation)
+        {
+            const PermissionLevel all = PermissionLevel.Create | PermissionLevel.Modify | PermissionLevel.Delete;
+            BurcatPermissionAttribute? attribute = type.GetCustomAttribute<BurcatPermissionAttribute>(inherit: true);
+            return (operation & ~all) == 0 && attribute is not null && (attribute.Permissions & ~all) == 0
+                && (attribute.Permissions & operation) == operation;
+        }
 
-        /// <summary>Finds a message in its concrete table; throws when the reference does not exist.</summary>
-        public static IMessage FindMessage(BurcatIdentifier<IMessage> identifier)
-            => TryFindMessage(identifier.Value) ?? throw new InvalidOperationException("The referenced message does not exist.");
-
-        /// <summary>Finds a reportable message, faction, member, or application in its concrete entity table.</summary>
-        public static Burcat.API.System.IReport.IReportable? TryFindReportable(Guid identifier)
-            => TryFindMessage(identifier) as Burcat.API.System.IReport.IReportable
-                ?? Provider.Get<Faction>().FirstOrDefault(faction => faction.Identifier == identifier) as Burcat.API.System.IReport.IReportable
-                ?? Provider.Get<Member>().FirstOrDefault(member => member.Identifier == identifier) as Burcat.API.System.IReport.IReportable
-                ?? Provider.Get<Burcat.API.Development.Application>().FirstOrDefault(application => application.Identifier == identifier);
-
-        /// <summary>Finds a report target, throwing when it no longer exists.</summary>
-        public static Burcat.API.System.IReport.IReportable FindReportable(BurcatIdentifier<Burcat.API.System.IReport.IReportable> identifier)
-            => TryFindReportable(identifier.Value) ?? throw new InvalidOperationException("The report target does not exist.");
+        /// <summary>Combines a domain permission with the authenticated application's class cap and member grant.</summary>
+        [NotBurcatInvokable]
+        public static bool Authorize(IInterfaceObject target, Application? application, bool trusted, BurcatIdentifier<Member>? member, PermissionLevel operation, Func<BurcatIdentifier<Member>?, bool> allowed)
+        {
+            if (!trusted && (application is null || !IsApplicationPermissionAllowed(target.GetType(), operation))) return false;
+            if (allowed(null)) return true;
+            if (member is not BurcatIdentifier<Member> memberID || !allowed(memberID)) return false;
+            return trusted || PermissionGrant.HasGrant(new(application!.Identifier), memberID, target, operation);
+        }
+        /// <summary>The stable package identity shared by this API's protocol headers.</summary>
+        [NotBurcatInvokable]
+        public static Guid PackageID { get; } = new("857db356-c68c-4e30-8867-c834236501be");
 
         public static T? TryFind<T>(BurcatIdentifier<T> identifier) where T : class, IInterfaceObject => (from o in Provider.Get<T>() where o.Identifier == (Guid)identifier select o).FirstOrDefault();
         public static T Find<T>(BurcatIdentifier<T> identifier) where T : class, IInterfaceObject => (from o in Provider.Get<T>() where o.Identifier == (Guid)identifier select o).First();
@@ -61,7 +66,16 @@ namespace Burcat.API
         }
 
         private static IBurcatQueryProvider _provider = new EmptyBurcatProvider();
-        public static AsyncLocal<IBurcatQueryProvider> LocalProvider { get; } = new();
+        public static AsyncLocal<IBurcatQueryProvider?> LocalProvider { get; } = new();
+        /// <summary>The authenticated session for the current provider invocation, restored when the invocation completes.</summary>
+        [NotBurcatInvokable]
+        public static AsyncLocal<Session?> LocalSession { get; } = new();
+        /// <summary>The authenticated application for the current provider invocation, restored when the invocation completes.</summary>
+        [NotBurcatInvokable]
+        public static AsyncLocal<Burcat.API.Development.Application?> LocalApplication { get; } = new();
+        /// <summary>Whether the current provider invocation uses Burcat's trusted application identity.</summary>
+        [NotBurcatInvokable]
+        public static AsyncLocal<bool> LocalTrustedApplication { get; } = new();
         public static IBurcatQueryProvider Provider
         {
             get => LocalProvider.Value ?? _provider;

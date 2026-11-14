@@ -83,6 +83,8 @@ namespace Burcat.API
 
     [BurcatIdentity("1a314713-3676-400b-83bd-97930eb22f17")]
     [BurcatUnique(nameof(Owner), nameof(Name))]
+    [Description("A content rating for language, violence, sexual content, and other sensitive themes.")]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
     public class Politeness : BurcatObject, IInterfaceObject, IComparable<Politeness>
     {
         public static Politeness GetNewMinimum(BurcatIdentifier<Member> owner, string? name = null)
@@ -153,11 +155,11 @@ namespace Burcat.API
         }
         public override int GetHashCode() => HashCode.Combine(Language, Racism, Sexuality, Violence, SubstanceUse, Gambling, DisturbingThemes);
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) =>ShouldManage(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => false;
+        public bool ShouldCreate(BurcatIdentifier<Member>? member) =>ShouldModify(member);
+        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldManage(member);
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => Owner == member;
+        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => Owner == member;
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Name, Language, Racism, Sexuality, Violence, SubstanceUse, Gambling, DisturbingThemes];
 

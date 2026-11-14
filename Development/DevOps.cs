@@ -8,6 +8,8 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
+using System.ComponentModel;
+
 namespace Burcat.API.Development
 {
     [BurcatIdentity("f42879bd-c3d3-4015-8a61-a8a256c92cae")]
@@ -23,6 +25,7 @@ namespace Burcat.API.Development
 
     [BurcatIdentity("8e8e6a23-1262-433e-b946-331ec4f0410e")]
     [BurcatUnique(nameof(Member))]
+    [Description("A member's development, moderation, or administration privileges and usage limits.")]
     public class DevOps : BurcatObject, IInterfaceObject
     {
         [AtomicAction]
@@ -42,8 +45,8 @@ namespace Burcat.API.Development
         public DevOps(BurcatIdentifier<Member> member, DevOpsGrade type) { Member = member; Type = type; }
 
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldManage(member);
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && GetGrade(memberID) is DevOpsGrade type && (type & DevOpsGrade.System) == DevOpsGrade.System;
+        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && GetGrade(memberID) is DevOpsGrade type && (type & DevOpsGrade.System) == DevOpsGrade.System;
         public override object?[] GetBurcatConstructionValues() => [Member, Type];
     }
 }

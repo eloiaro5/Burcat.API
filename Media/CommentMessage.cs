@@ -3,10 +3,14 @@ using BurcatProtocol.Annotations;
 using BurcatProtocol.Transactions;
 using System.ComponentModel.DataAnnotations;
 
+using System.ComponentModel;
+
 namespace Burcat.API.Media
 {
     [BurcatIdentity("4d7150b8-eeb4-4fa9-9107-1c13af0d1daf")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageComment))]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Description("A comment that can contain text, an image, or a video and reply to another message.")]
     public class CommentMessage : BurcatObject, IComment
     {
         public BurcatIdentifier<Member> Owner { get; }
@@ -31,6 +35,8 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [BurcatContentDeletion]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()
         {
@@ -39,11 +45,11 @@ namespace Burcat.API.Media
             Video = null;
         }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldManage(member);
+        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
         public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
         public bool ShouldDelete(BurcatIdentifier<Member>? member) => false;
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Politeness, Message, Image, Video, PostDate, ResponseTo];
     }

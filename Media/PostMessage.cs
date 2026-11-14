@@ -2,9 +2,13 @@ using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using BurcatProtocol.Transactions;
 
+using System.ComponentModel;
+
 namespace Burcat.API.Media
 {
     [BurcatIdentity("b0076bd1-c2b1-41f5-91ab-225e450ba3d0")]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Description("A text post shared with a faction, with a title, message, and tags.")]
     public class PostMessage : BurcatObject, IPost
     {
         public BurcatIdentifier<Member> Owner { get; }
@@ -19,6 +23,8 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [BurcatContentDeletion]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()
         {
@@ -31,7 +37,7 @@ namespace Burcat.API.Media
         public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
         public bool ShouldDelete(BurcatIdentifier<Member>? member) => false;
-        public bool ShouldManage(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Politeness, Faction, Title, Message, Tags, PostDate];
     }

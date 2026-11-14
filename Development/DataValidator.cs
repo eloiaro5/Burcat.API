@@ -15,8 +15,11 @@ namespace Burcat.API
     {
         public static ValidationResult? ValidatePermissionGrantPermission(PermissionGrant grant)
         {
-            //if (!grant.Application.Requirements.Customizable && grant.Granted != grant.Application.Requirements) return new("Cannot grant diferent permisions to an application that doesn't allow its requirements to be customized.");
-            //else return ValidationResult.Success;
+            Permission? permission = InterfaceOptions.TryFind(grant.Permission);
+            if (permission is null || !BurcatChat.AcceptedIdentities.TryGetType(permission.InterfaceClassID, out Type? targetType)
+                || !typeof(IInterfaceObject).IsAssignableFrom(targetType)
+                || !InterfaceOptions.IsApplicationPermissionAllowed(targetType, permission.PermissionLevel))
+                return new ValidationResult("The requested permission exceeds the target class's allowed application permissions.");
             return ValidationResult.Success;
         }
 
