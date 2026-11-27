@@ -7,7 +7,7 @@ namespace Burcat.API
 {
     [BurcatIdentity("83b81c67-a184-4c6d-9656-0f22c306af9e")]
     [BurcatUnique(nameof(Faction), nameof(Member))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A restriction that prevents a member from joining a faction.")]
     public class FactionBan : BurcatObject, IInterfaceObject
     {

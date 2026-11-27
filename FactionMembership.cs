@@ -9,7 +9,7 @@ namespace Burcat.API
     [BurcatIdentity("33e00867-4213-4102-94b6-916d8c940992")]
     [BurcatUnique(nameof(Faction), nameof(Member))]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateFactionRoleAssignment))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A member's place in a faction and their assigned role.")]
     public class FactionMembership : BurcatObject, IInterfaceObject
     {

@@ -7,7 +7,7 @@ namespace Burcat.API.Media
 {
     [BurcatIdentity("2ba6721c-c62f-40e7-a911-bdadcafe27ff")]
     [BurcatUnique(nameof(Member), nameof(Message))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A member's emoji reaction to a message or post.")]
     public class MessageReaction : BurcatObject, IInterfaceObject
     {

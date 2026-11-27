@@ -10,7 +10,7 @@ namespace Burcat.API.System
 {
     [BurcatIdentity("208599b5-4de4-4d94-9e85-7c80bb9d9f35")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateReportTarget))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create)]
     [Description("A report describing a problem with a message, member, faction, or application.")]
     public class ReportGeneral : BurcatObject, IReport
     {

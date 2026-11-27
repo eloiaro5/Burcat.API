@@ -7,7 +7,7 @@ using System.ComponentModel;
 namespace Burcat.API.Media
 {
     [BurcatIdentity("b0076bd1-c2b1-41f5-91ab-225e450ba3d0")]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A text post shared with a faction, with a title, message, and tags.")]
     public class PostMessage : BurcatObject, IPost
     {
@@ -23,7 +23,7 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Delete)]
         [BurcatContentDeletion]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()

@@ -15,7 +15,7 @@ namespace Burcat.API.System
 {
     [BurcatIdentity("860d6c84-e3ba-412e-a708-01a08ffd75c0")]
     [BurcatUnique(nameof(Name))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
     [Description("A country and its standard identifying codes.")]
     public class Country : BurcatObject, IInterfaceObject
     {

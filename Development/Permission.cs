@@ -11,8 +11,9 @@ using System.Xml.Linq;
 namespace Burcat.API.Development
 {
     [Flags]
-    public enum PermissionLevel
+    public enum OpeartionLevel
     {
+        All = 7,
         SelectOnly = 0,
         Create = 1,
         Modify = 2,
@@ -25,10 +26,10 @@ namespace Burcat.API.Development
     {
         public BurcatIdentifier<Application> Application { get; }
         public Guid InterfaceClassID { get; }
-        public PermissionLevel PermissionLevel { get; }
+        public OpeartionLevel PermissionLevel { get; }
         public bool IsOptional { get; }
 
-        public Permission(BurcatIdentifier<Application> application, Guid interfaceClassID, PermissionLevel permissionLevel, bool isOptional = true) { Application = application; InterfaceClassID = interfaceClassID; PermissionLevel = permissionLevel; IsOptional = isOptional; }
+        public Permission(BurcatIdentifier<Application> application, Guid interfaceClassID, OpeartionLevel permissionLevel, bool isOptional = true) { Application = application; InterfaceClassID = interfaceClassID; PermissionLevel = permissionLevel; IsOptional = isOptional; }
 
         public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
         public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;

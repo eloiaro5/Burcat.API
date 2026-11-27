@@ -8,7 +8,7 @@ namespace Burcat.API.Media
 {
     [BurcatIdentity("ba3bfef2-9340-4d7b-a3e3-eb36021fb26d")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateImagePost))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A post that shares an image with a title, message, and tags.")]
     public class PostImage : BurcatObject, IPost
     {
@@ -26,7 +26,7 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Delete)]
         [BurcatContentDeletion]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()

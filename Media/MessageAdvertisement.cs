@@ -12,7 +12,7 @@ namespace Burcat.API.Media
     [BurcatIdentity("e99b127a-871a-4ede-978b-9166551610d9")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateAdvertisementPost))]
     [BurcatUnique(nameof(Post))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A post promoted to an audience for a payment.")]
     public class MessageAdvertisement : BurcatObject, IInterfaceObject
     {

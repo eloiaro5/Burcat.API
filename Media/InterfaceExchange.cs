@@ -10,28 +10,28 @@ namespace Burcat.API
     public abstract partial class InterfaceExchange
     {
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         [Burcat.API.Development.BurcatReadOnlyService]
         public abstract BurcatList<PostSearchResponse> DoCommentSearch(Member? member, Member? target, string? search, Pagination pagination);
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         [Burcat.API.Development.BurcatReadOnlyService]
         public abstract BurcatList<PostSearchResponse> DoCommentFeed(Member member, Pagination pagination);
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         [Burcat.API.Development.BurcatReadOnlyService]
         public abstract BurcatList<PostSearchResponse> DoPostSearch(Member? member, Faction? target, string? search, Pagination pagination);
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         [Burcat.API.Development.BurcatReadOnlyService]
         public abstract BurcatList<PostSearchResponse> DoPostFeed(Member member, Pagination pagination);
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         [Burcat.API.Development.BurcatReadOnlyService]
         public abstract PostSearchResponse? GetPost(Guid identifier);
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         [Burcat.API.Development.BurcatReadOnlyService]
         public abstract UserProfileResponse? GetUserProfile(Member? viewer, Guid identifier);
     }

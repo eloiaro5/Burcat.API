@@ -84,7 +84,7 @@ namespace Burcat.API
     [BurcatIdentity("1a314713-3676-400b-83bd-97930eb22f17")]
     [BurcatUnique(nameof(Owner), nameof(Name))]
     [Description("A content rating for language, violence, sexual content, and other sensitive themes.")]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     public class Politeness : BurcatObject, IInterfaceObject, IComparable<Politeness>
     {
         public static Politeness GetNewMinimum(BurcatIdentifier<Member> owner, string? name = null)

@@ -7,7 +7,7 @@ namespace Burcat.API.Media
 {
     [BurcatIdentity("e53065c7-8839-4844-b32e-aa747c5da38c")]
     [BurcatUnique(nameof(Message))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A record of who requested a message's removal and when.")]
     public class MessageDeletion : BurcatObject, IInterfaceObject
     {

@@ -19,7 +19,7 @@ namespace Burcat.API
     [BurcatUnique(nameof(Level))]
     [BurcatUnique(nameof(Name))]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateFactionRole))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A named role that sets a faction member's rank and permissions.")]
     public class FactionRole : BurcatObject, IInterfaceObject
     {
@@ -58,7 +58,7 @@ namespace Burcat.API
         public FactionRole(BurcatIdentifier<Faction> faction, int level, string name) { Faction = faction; Level = level; Name = name; }
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public ListSet<Member> GetMembersWithRole() => (ListSet<Member>)[..
             from fm in InterfaceOptions.Provider.Get<FactionMembership>()
             join m in InterfaceOptions.Provider.Get<Member>() on (Guid)fm.Member equals m.Identifier

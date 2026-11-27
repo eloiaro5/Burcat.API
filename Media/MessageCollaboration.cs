@@ -7,7 +7,7 @@ namespace Burcat.API.Media
 {
     [BurcatIdentity("a4e8d20d-4832-42e2-a86c-f94a1c27c0e1")]
     [BurcatUnique(nameof(Post), nameof(With))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A member's collaboration on a post.")]
     public class MessageCollaboration : BurcatObject, IInterfaceObject
     {

@@ -8,7 +8,7 @@ namespace Burcat.API.Media
 {
     [BurcatIdentity("f835b971-a090-44fd-a5e7-5e3c8755cec9")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateRepostPost))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A post that shares another post with an added title and message.")]
     public class PostRepost : BurcatObject, IPost
     {
@@ -25,7 +25,7 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Delete)]
         [BurcatContentDeletion]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()

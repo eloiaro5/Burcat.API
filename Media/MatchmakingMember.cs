@@ -6,7 +6,7 @@ using System.ComponentModel;
 namespace Burcat.API.Media
 {
     [BurcatIdentity("d27073a2-755b-43fc-9dd6-015077d269dc")]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("Includes or excludes a member from a promoted post's audience.")]
     public class MatchmakingMember : BurcatObject, IMatchmaking
     {

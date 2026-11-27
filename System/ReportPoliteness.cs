@@ -9,7 +9,7 @@ namespace Burcat.API.System
 {
     [BurcatIdentity("2054690c-420a-4bd2-ad7b-0a9cc4cb2a79")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidatePolitenessReport))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create)]
     [Description("A report that content has an incorrect rating for sensitive themes.")]
     public class ReportPoliteness : BurcatObject, IReport
     {

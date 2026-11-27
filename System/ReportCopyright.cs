@@ -10,7 +10,7 @@ namespace Burcat.API.System
 {
     [BurcatIdentity("231a8cf7-f56f-44e1-86c4-6090e196c120")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateCopyrightReport))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create)]
     [Description("A report of possible copyright infringement, with a description and original source.")]
     public class ReportCopyright : BurcatObject, IReport
     {

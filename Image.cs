@@ -11,7 +11,7 @@ using System.ComponentModel;
 namespace Burcat.API
 {
     [BurcatIdentity("5c0ea179-74df-4391-bb47-473fc9229bca")]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("An image used in posts, comments, profile pictures, or other content.")]
     public class Image : BurcatObject, IInterfaceObject
     {
@@ -35,9 +35,9 @@ namespace Burcat.API
         public Image(BurcatIdentifier<Member> creator, BurcatIdentifier<Politeness> politeness) { Creator = creator; Politeness = politeness; }
 
         [ParameterlessRollbackAction(nameof(DeleteImage))]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Modify)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Modify)]
         public virtual void SetImage([BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateImageData))] byte[] data) => File.WriteAllBytes($"{ImagesPath}{Identifier}.png", ResizeImage(data, 512, 512));
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Delete)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Delete)]
         [Burcat.API.Media.BurcatMediaDeletion]
         public virtual void DeleteImage()
         {
@@ -46,7 +46,7 @@ namespace Burcat.API
         }
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public virtual byte[] GetImage()
         {
             if (File.Exists($"{ImagesPath}{Identifier}.png")) return [.. File.ReadAllBytes($"{ImagesPath}{Identifier}.png")];

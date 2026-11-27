@@ -18,7 +18,7 @@ namespace Burcat.API
 {
     [BurcatIdentity("5065983a-333d-43a8-81fb-88fe068c6918")]
     [BurcatUnique(nameof(Name))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify)]
     [Description("A community where members share posts and take on roles.")]
     public class Faction : BurcatObject, IInterfaceObject, Burcat.API.System.IReport.IReportable
     {
@@ -31,40 +31,40 @@ namespace Burcat.API
         public Faction(BurcatIdentifier<Member> owner, string name, BurcatIdentifier<Image>? icon, string? description = null) { Owner = owner; Name = name; Icon = icon; Description = description; }
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public SortedListSet<Member> GetMembers() => (SortedListSet<Member>)[..
             (from m in InterfaceOptions.Provider.Get<FactionMembership>()
             join a in InterfaceOptions.Provider.Get<Member>() on (Guid)m.Member equals a.Identifier
             where m.Faction == this select a).AsEnumerable().Concat([InterfaceOptions.Find(Owner)])];
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public SortedListSet<Member> GetBans() => (SortedListSet<Member>)[..
             (from b in InterfaceOptions.Provider.Get<FactionBan>()
             join a in InterfaceOptions.Provider.Get<Member>() on (Guid)b.Member equals a.Identifier
             where b.Faction == this select new { Ban = b, Member = a }).AsEnumerable()
             .Where(value => IInterfaceObject.ShouldSelect(value.Ban, InterfaceOptions.LocalApplication.Value,
-                InterfaceOptions.LocalSession.Value?.Owner, InterfaceOptions.LocalTrustedApplication.Value))
+                InterfaceOptions.LocalSession.Value?.Owner, InterfaceOptions.RootApplication.Value))
             .Select(value => value.Member)];
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public FactionMembership? GetMembership(BurcatIdentifier<Member> member) => InterfaceOptions.Provider.Get<FactionMembership>().FirstOrDefault(m => m.Faction == this && m.Member == member);
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public bool IsMember(BurcatIdentifier<Member> member) => Owner == member || GetMembership(member) is not null;
 
         /// <summary>Determines whether a member owns the faction or has an assigned role in it and may create posts.</summary>
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public bool CanPost(BurcatIdentifier<Member> member) => Owner == member || (from membership in InterfaceOptions.Provider.Get<FactionMembership>()
              join role in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)membership.Role equals role.Identifier
              where membership.Member == member && membership.Faction == this && role.Faction == this
              select true).Any();
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.SelectOnly)]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public bool CanManageRoles(BurcatIdentifier<Member> member) => Owner == member || (from membership in InterfaceOptions.Provider.Get<FactionMembership>()
              join role in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)membership.Role equals role.Identifier
              where membership.Member == member && role.Faction == this && role.CanManageRoles

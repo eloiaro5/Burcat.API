@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj": {}
+    "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj": {}
   },
   "projects": {
-    "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj": {
+    "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj",
+        "projectUniqueName": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj",
         "projectName": "Burcat.API",
-        "projectPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj",
-        "packagesPath": "C:\\Users\\eloic\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\obj\\",
+        "projectPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj",
+        "packagesPath": "C:\\Users\\eloi.carbo\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\eloic\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\eloi.carbo\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -34,8 +34,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj": {
-                "projectPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj"
+              "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj": {
+                "projectPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj"
               }
             }
           }
@@ -360,20 +360,20 @@
         }
       }
     },
-    "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj": {
+    "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
+        "projectUniqueName": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
         "projectName": "BurcatProtocol",
-        "projectPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
-        "packagesPath": "C:\\Users\\eloic\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\obj\\",
+        "projectPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
+        "packagesPath": "C:\\Users\\eloi.carbo\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\eloic\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\eloi.carbo\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],

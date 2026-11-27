@@ -9,7 +9,7 @@ namespace Burcat.API
     [BurcatIdentity("a744e0b1-fe53-4e46-9f6e-18b9b109a9a1")]
     [BurcatUnique(nameof(Owner), nameof(Name))]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateIconography))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A profile picture a member can use, with a name and content rating.")]
     public class MemberIconography : BurcatObject, IInterfaceObject, IIconography
     {

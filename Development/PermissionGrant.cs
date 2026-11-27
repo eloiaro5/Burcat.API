@@ -14,7 +14,7 @@ namespace Burcat.API.Development
     {
         /// <summary>Checks the member's grant to this application for the object's class and CRUD operation. Zero denotes selection.</summary>
         [NotBurcatInvokable]
-        public static bool HasGrant(BurcatIdentifier<Application> application, BurcatIdentifier<Member> member, IInterfaceObject target, PermissionLevel operation)
+        public static bool HasGrant(BurcatIdentifier<Application> application, BurcatIdentifier<Member> member, IInterfaceObject target, OpeartionLevel operation)
         {
             if (!InterfaceOptions.IsApplicationPermissionAllowed(target.GetType(), operation)) return false;
             Guid classID = BurcatChat.GetClassIdentity(target);

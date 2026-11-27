@@ -17,7 +17,7 @@ namespace Burcat.API.Development
 {
     [BurcatIdentity("f05a5af4-0b66-4450-b712-3c44442c88c1")]
     [BurcatUnique(nameof(Owner), nameof(Name))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("An application connected to Burcat, with its name, icon, and description.")]
     public abstract class Application : BurcatObject, ICollaborative, Burcat.API.System.IReport.IReportable
     {

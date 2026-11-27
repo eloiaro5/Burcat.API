@@ -26,9 +26,9 @@ namespace Burcat.API
     {
         /// <summary>Whether a class permits the requested application operation, including inherited declarations.</summary>
         [NotBurcatInvokable]
-        public static bool IsApplicationPermissionAllowed(Type type, PermissionLevel operation)
+        public static bool IsApplicationPermissionAllowed(Type type, OpeartionLevel operation)
         {
-            const PermissionLevel all = PermissionLevel.Create | PermissionLevel.Modify | PermissionLevel.Delete;
+            const OpeartionLevel all = OpeartionLevel.Create | OpeartionLevel.Modify | OpeartionLevel.Delete;
             BurcatPermissionAttribute? attribute = type.GetCustomAttribute<BurcatPermissionAttribute>(inherit: true);
             return (operation & ~all) == 0 && attribute is not null && (attribute.Permissions & ~all) == 0
                 && (attribute.Permissions & operation) == operation;
@@ -36,7 +36,7 @@ namespace Burcat.API
 
         /// <summary>Combines a domain permission with the authenticated application's class cap and member grant.</summary>
         [NotBurcatInvokable]
-        public static bool Authorize(IInterfaceObject target, Application? application, bool trusted, BurcatIdentifier<Member>? member, PermissionLevel operation, Func<BurcatIdentifier<Member>?, bool> allowed)
+        public static bool Authorize(IInterfaceObject target, Application? application, bool trusted, BurcatIdentifier<Member>? member, OpeartionLevel operation, Func<BurcatIdentifier<Member>?, bool> allowed)
         {
             if (!trusted && (application is null || !IsApplicationPermissionAllowed(target.GetType(), operation))) return false;
             if (allowed(null)) return true;
@@ -75,7 +75,7 @@ namespace Burcat.API
         public static AsyncLocal<Burcat.API.Development.Application?> LocalApplication { get; } = new();
         /// <summary>Whether the current provider invocation uses Burcat's trusted application identity.</summary>
         [NotBurcatInvokable]
-        public static AsyncLocal<bool> LocalTrustedApplication { get; } = new();
+        public static AsyncLocal<bool> RootApplication { get; } = new();
         public static IBurcatQueryProvider Provider
         {
             get => LocalProvider.Value ?? _provider;

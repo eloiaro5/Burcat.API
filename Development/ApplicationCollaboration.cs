@@ -9,7 +9,7 @@ namespace Burcat.API.Development
     [BurcatIdentity("c89b0379-b24a-4a56-aa92-257b39eb934f")]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateApplicationCollaboration))]
     [BurcatUnique(nameof(Application), nameof(With))]
-    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.PermissionLevel.Create | Burcat.API.Development.PermissionLevel.Modify | Burcat.API.Development.PermissionLevel.Delete)]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A developer's collaboration on an application.")]
     public class ApplicationCollaboration : BurcatObject, ICollaboration
     {
