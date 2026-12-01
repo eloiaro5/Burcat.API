@@ -22,8 +22,8 @@ namespace Burcat.API.Media
         public MatchmakingFaction(BurcatIdentifier<Faction> faction, BurcatIdentifier<MessageAdvertisement> advertisement, bool isInclusive, bool isRecursive) : this(faction, advertisement, isInclusive) { IsRecursive = isRecursive; }
 
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && MatchmakingMember.CanManageAdvertisement(Advertisement, member.Value);
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Faction, Advertisement];
     }
 }

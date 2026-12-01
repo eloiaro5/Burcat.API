@@ -43,7 +43,7 @@ namespace Burcat.API
             (from b in InterfaceOptions.Provider.Get<FactionBan>()
             join a in InterfaceOptions.Provider.Get<Member>() on (Guid)b.Member equals a.Identifier
             where b.Faction == this select new { Ban = b, Member = a }).AsEnumerable()
-            .Where(value => IInterfaceObject.ShouldSelect(value.Ban, InterfaceOptions.LocalApplication.Value,
+            .Where(value => IInterfaceObject.SetUp(value.Ban, Burcat.API.Development.OpeartionLevel.SelectOnly, InterfaceOptions.LocalApplication.Value,
                 InterfaceOptions.LocalSession.Value?.Owner, InterfaceOptions.RootApplication.Value))
             .Select(value => value.Member)];
 
@@ -70,11 +70,12 @@ namespace Burcat.API
              where membership.Member == member && role.Faction == this && role.CanManageRoles
              select true).Any();
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => false;
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && (Owner == member || (from m in InterfaceOptions.Provider.Get<FactionMembership>() join r in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)m.Role equals r.Identifier where m.Member == member && r.Faction == this && r.CanManageFaction == true select true).Any());
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify)) == 0
+                && ((operation & Burcat.API.Development.OpeartionLevel.Create) == 0 || (member is not null && Owner == member))
+                && ((operation & Burcat.API.Development.OpeartionLevel.Modify) == 0 || (member is not null && (Owner == member || (from m in InterfaceOptions.Provider.Get<FactionMembership>() join r in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)m.Role equals r.Identifier where m.Member == member && r.Faction == this && r.CanManageFaction == true select true).Any())));
+
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Name, Icon, Description];
     }

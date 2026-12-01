@@ -18,11 +18,11 @@ namespace Burcat.API.Media
 
         public MessageReaction(BurcatIdentifier<Member> member, BurcatIdentifier<IMessage> message, string reaction) { Member = member; Message = message; Reaction = reaction; }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Member == member;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~Burcat.API.Development.OpeartionLevel.All) == 0
+                && (operation == Burcat.API.Development.OpeartionLevel.SelectOnly || (member is not null && Member == member));
+
 
         public override object?[] GetBurcatConstructionValues() => [Member, Message, Reaction];
     }

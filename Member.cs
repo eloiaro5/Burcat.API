@@ -148,11 +148,11 @@ namespace Burcat.API
                 .OrderBy(faction => faction.Name)];
         }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => false;
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => Identifier == member?.Value;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~(Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)) == 0
+                && (operation == Burcat.API.Development.OpeartionLevel.SelectOnly || Identifier == member?.Value);
+
 
         public override object?[] GetBurcatConstructionValues() => [Email, Username];
     }

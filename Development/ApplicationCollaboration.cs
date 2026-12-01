@@ -21,11 +21,11 @@ namespace Burcat.API.Development
 
         public ApplicationCollaboration(BurcatIdentifier<Application> application, BurcatIdentifier<DevOps> with) { Application = application; With = with; }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && (from a in InterfaceOptions.Provider.Get<Application>() join d in InterfaceOptions.Provider.Get<DevOps>() on (Guid)a.Owner equals d.Identifier where a == Application && d.Member == member select true).Any();
+        public bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~OpeartionLevel.All) == 0 && (operation == OpeartionLevel.SelectOnly
+                || (member is not null && (from a in InterfaceOptions.Provider.Get<Application>() join d in InterfaceOptions.Provider.Get<DevOps>() on (Guid)a.Owner equals d.Identifier where a == Application && d.Member == member select true).Any()));
+
 
         public override object?[] GetBurcatConstructionValues() => [Application, With];
     }

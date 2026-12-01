@@ -32,7 +32,6 @@ namespace Burcat.API.Media
 
     //    public VideoPost(BurcatIdentifier<Member> owner, BurcatIdentifier<Video> video, string description, string? tags = null, DateTime? postDate = null) { Owner = owner; Video = video; Description = description; Tags = tags; PostDate = postDate ?? DateTime.Now; }
 
-    //    public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
     //    public override object?[] GetBurcatConstructionValues() => [Owner, Video, PostDate];
     //}
 }

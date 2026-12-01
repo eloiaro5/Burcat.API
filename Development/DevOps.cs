@@ -45,8 +45,8 @@ namespace Burcat.API.Development
         public DevOps(BurcatIdentifier<Member> member, DevOpsGrade type) { Member = member; Type = type; }
 
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && GetGrade(memberID) is DevOpsGrade type && (type & DevOpsGrade.System) == DevOpsGrade.System;
+        public bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Member, Type];
     }
 }

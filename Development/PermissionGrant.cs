@@ -30,11 +30,10 @@ namespace Burcat.API.Development
 
         public PermissionGrant(BurcatIdentifier<Member> owner, BurcatIdentifier<Permission> permission) { Owner = owner; Permission = permission; }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => ShouldModify(member);
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        public bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~OpeartionLevel.All) == 0 && member is not null && Owner == member;
+
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Permission];
     }

@@ -24,32 +24,33 @@ namespace Burcat.API
         [AtomicAction]
         public bool CanPerformAction(bool action) => action || InterfaceOptions.Find(Faction).Owner == Member;
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => member is not null && Member == member && Role is null && !(from b in InterfaceOptions.Provider.Get<FactionBan>() where b.Faction == Faction && b.Member == Member select true).Any();
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => member is not null && (Member == member || InterfaceOptions.Find(Faction).Owner == member || (from m in InterfaceOptions.Provider.Get<FactionMembership>() join r in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)m.Role equals r.Identifier where m.Member == member && r.Faction == Faction && r.CanManageUsers == true select true).Any());
-        public bool ShouldModify(BurcatIdentifier<Member>? member)
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
         {
+            if ((operation & ~Burcat.API.Development.OpeartionLevel.All) != 0) return false;
+            if (operation == Burcat.API.Development.OpeartionLevel.SelectOnly) return true;
             if (member is null) return false;
+
+            if ((operation & Burcat.API.Development.OpeartionLevel.Create) != 0
+                && (Member != member || Role is not null || InterfaceOptions.Provider.Get<FactionBan>().Any(b => b.Faction == Faction && b.Member == Member))) return false;
+            if ((operation & Burcat.API.Development.OpeartionLevel.Delete) != 0
+                && Member != member && InterfaceOptions.Find(Faction).Owner != member
+                && !(from m in InterfaceOptions.Provider.Get<FactionMembership>() join r in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)m.Role equals r.Identifier where m.Member == member && r.Faction == Faction && r.CanManageUsers == true select true).Any()) return false;
+            if ((operation & Burcat.API.Development.OpeartionLevel.Modify) == 0) return true;
 
             Faction faction = InterfaceOptions.Find(Faction);
             if (faction.Owner == member) return true;
-
             FactionMembership? manager = faction.GetMembership(member.Value);
             FactionRole? managerRole = manager?.Role is BurcatIdentifier<FactionRole> managerRoleID ? InterfaceOptions.TryFind(managerRoleID) : null;
-            if (managerRole is null || managerRole.Faction != Faction) return false;
-            if (!managerRole.CanManageRoles || faction.Owner == Member) return false;
-
+            if (managerRole is null || managerRole.Faction != Faction || !managerRole.CanManageRoles || faction.Owner == Member) return false;
             FactionMembership? current = InterfaceOptions.TryFind<FactionMembership>(this);
             if (current is null) return false;
-
             if (Role is BurcatIdentifier<FactionRole> destinationID)
             {
                 FactionRole? destination = InterfaceOptions.TryFind(destinationID);
                 if (destination is null || destination.Faction != Faction || destination.Level <= managerRole.Level) return false;
             }
             if (current.Role is not BurcatIdentifier<FactionRole> currentRoleID) return true;
-
             FactionRole? currentRole = InterfaceOptions.TryFind(currentRoleID);
             return currentRole is not null && currentRole.Faction == Faction && currentRole.Level > managerRole.Level;
         }

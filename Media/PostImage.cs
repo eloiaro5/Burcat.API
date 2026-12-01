@@ -37,11 +37,12 @@ namespace Burcat.API.Media
             Image = null;
         }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> actor && Owner == actor && InterfaceOptions.Find(Faction).CanPost(actor);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => false;
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify)) == 0
+                && (operation == Burcat.API.Development.OpeartionLevel.SelectOnly || (member is BurcatIdentifier<Member> actor && Owner == actor
+                    && ((operation & Burcat.API.Development.OpeartionLevel.Create) == 0 || InterfaceOptions.Find(Faction).CanPost(actor))));
+
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Image, Politeness, Faction, Title, Message, Tags, PostDate];
     }

@@ -25,8 +25,9 @@ Every request attaches `Development.Application.BuildHeader(apiKey)` alongside
 the session header, if a member is present. Missing or invalid API keys are rejected.
 The key is stored only in the server's `ApplicationUsage`, excluded from protocol fields.
 
-The static `IInterfaceObject.ShouldCreate`, `ShouldSelect`, `ShouldModify`, and
-`ShouldDelete` helpers accept the resolved application and member. External applications
+The static `IInterfaceObject.SetUp` helper accepts the requested operation, resolved
+application and member. Selection is required for every operation, and combined flags
+require every requested operation. External applications
 are denied access to classes without a `BurcatPermissionAttribute`, and its flags limit
 which operations may be granted. Within that limit, anonymous domain permission allows
 access. Otherwise the member must have domain permission and a matching `PermissionGrant`

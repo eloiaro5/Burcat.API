@@ -20,8 +20,8 @@ namespace Burcat.API.Media
         public MatchmakingMember(BurcatIdentifier<Member> member, BurcatIdentifier<MessageAdvertisement> advertisement, bool isInclusive) : this(member, advertisement) { IsInclusive = isInclusive; }
 
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && CanManageAdvertisement(Advertisement, member.Value);
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
 
         internal static bool CanManageAdvertisement(BurcatIdentifier<MessageAdvertisement> advertisement, BurcatIdentifier<Member> member)
         {

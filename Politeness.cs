@@ -155,11 +155,10 @@ namespace Burcat.API
         }
         public override int GetHashCode() => HashCode.Combine(Language, Racism, Sexuality, Violence, SubstanceUse, Gambling, DisturbingThemes);
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) =>ShouldModify(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => Owner == member;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~Burcat.API.Development.OpeartionLevel.All) == 0 && (operation == Burcat.API.Development.OpeartionLevel.SelectOnly || Owner == member);
+
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Name, Language, Racism, Sexuality, Violence, SubstanceUse, Gambling, DisturbingThemes];
 

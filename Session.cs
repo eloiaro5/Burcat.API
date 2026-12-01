@@ -54,11 +54,12 @@ namespace Burcat.API
 
         public abstract void Logout();
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => InterfaceOptions.TryFind(Owner) is Member owner && !owner.IsBanned;
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => Owner == member;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~Burcat.API.Development.OpeartionLevel.All) == 0
+                && ((operation & Burcat.API.Development.OpeartionLevel.Create) == 0 || (InterfaceOptions.TryFind(Owner) is Member owner && !owner.IsBanned))
+                && ((operation & (Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)) == 0 || Owner == member);
+
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Token, EndTime];
     }

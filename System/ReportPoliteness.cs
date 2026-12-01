@@ -21,11 +21,15 @@ namespace Burcat.API.System
 
         public ReportPoliteness(BurcatIdentifier<Member> reporter, BurcatIdentifier<IReport.IReportable> message, BurcatIdentifier<Politeness> expectedPoliteness, DateTime setIn = default) { Reporter = reporter; Accused = message; ExpectedPoliteness = expectedPoliteness; SetIn = setIn == default ? DateTime.Now : setIn; }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => ShouldModify(member) || (DevOps.GetGrade(member) & DevOpsGrade.Moderator) == DevOpsGrade.Moderator;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Reporter == member;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
+        {
+            if ((operation & ~Burcat.API.Development.OpeartionLevel.All) != 0) return false;
+            bool owner = member is not null && Reporter == member;
+            if (!owner && (DevOps.GetGrade(member) & DevOpsGrade.Moderator) != DevOpsGrade.Moderator) return false;
+            return operation == Burcat.API.Development.OpeartionLevel.SelectOnly || owner;
+        }
+
 
         public override object?[] GetBurcatConstructionValues() => [Reporter, Accused, ExpectedPoliteness, SetIn];
     }

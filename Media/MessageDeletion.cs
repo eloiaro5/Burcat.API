@@ -17,14 +17,13 @@ namespace Burcat.API.Media
 
         public MessageDeletion(BurcatIdentifier<Member> requester, BurcatIdentifier<IMessage> message) { Requester = requester; Message = message; DeletionDate = DateTime.Now; }
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member)
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
         {
+            if ((operation & ~Burcat.API.Development.OpeartionLevel.All) != 0) return false;
+            if (operation == Burcat.API.Development.OpeartionLevel.SelectOnly) return true;
             if (member is null || Requester != member) return false;
-            IMessage? message = Burcat.API.Media.MessageLookup.TryFindMessage(Message.Value);
+            IMessage? message = MessageLookup.TryFindMessage(Message.Value);
             return message is not null && CanDeleteContent(message, member);
         }
 

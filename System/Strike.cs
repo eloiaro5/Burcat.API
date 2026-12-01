@@ -37,8 +37,8 @@ namespace Burcat.API.System
         public Strike(BurcatIdentifier<DevOps> setBy, BurcatIdentifier<Member> setTo, StrikeSeverity severity, string reason, DateTime setIn, BurcatIdentifier<IReport>? responseTo = null) { SetBy = setBy; SetTo = setTo; Severity = severity; Reason = reason; SetIn = setIn; ResponseTo = responseTo; }
 
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevOps.GetGrade(memberID) is DevOpsGrade type && (type & DevOpsGrade.Moderator) == DevOpsGrade.Moderator;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [SetBy, SetTo, Severity, Reason, SetIn];
     }
 }

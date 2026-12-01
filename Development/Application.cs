@@ -36,11 +36,11 @@ namespace Burcat.API.Development
         public abstract bool VerifyKey(Guid apiKey);
         public abstract void RegenerateKey(Guid apiKey);
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => true;
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => InterfaceOptions.Find(Owner).Member == member;
+        public bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~OpeartionLevel.All) == 0
+                && (operation == OpeartionLevel.SelectOnly || (member is not null && InterfaceOptions.Find(Owner).Member == member));
+
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Name, Icon, Description];
     }

@@ -26,12 +26,14 @@ namespace Burcat.API.System
         [AtomicAction]
         public SortedListSet<AccusationBan> GetBans() => (SortedListSet<AccusationBan>)[.. from b in InterfaceOptions.Provider.Get<AccusationBan>() where b.Closure == this select b];
 
-        public bool ShouldCreate(BurcatIdentifier<Member>? member) => ClosedBy == member && ShouldModify(member);
-        public bool ShouldSelect(BurcatIdentifier<Member>? member) => ShouldModify(member);
-
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevOps.GetGrade(memberID) is DevOpsGrade type && (type & DevOpsGrade.Moderator) == DevOpsGrade.Moderator;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~Burcat.API.Development.OpeartionLevel.All) == 0
+                && member is BurcatIdentifier<Member> memberID
+                && (DevOps.GetGrade(memberID) & DevOpsGrade.Moderator) == DevOpsGrade.Moderator
+                && ((operation & Burcat.API.Development.OpeartionLevel.Create) == 0 || ClosedBy == member);
+
+
         public override object?[] GetBurcatConstructionValues() => [Report, ClosedBy, Motive, ClosedIn];
     }
 }

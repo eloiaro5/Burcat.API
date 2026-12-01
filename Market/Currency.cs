@@ -25,8 +25,8 @@ namespace Burcat.API.Market
         public Currency(BurcatIdentifier<DevOps> creator, string name, BurcatIdentifier<Image> icon, string description) : this(creator, name, icon) { Description = description; }
 
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && (from s in InterfaceOptions.Provider.Get<DevOps>() where s == Creator && s.Member == member select true).Any();
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Creator, Name, Icon];
     }
 
@@ -43,8 +43,8 @@ namespace Burcat.API.Market
         public CurrencyOwnership(BurcatIdentifier<Member> owner, BurcatIdentifier<Currency> currrency, int amount) { Owner = owner; Currency = currrency; Amount = amount; }
 
         [NotBurcatInvokable]
-        public bool ShouldDelete(BurcatIdentifier<Member>? member) => ShouldModify(member);
-        public bool ShouldModify(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Owner, Currency, Amount];
     }
 }
