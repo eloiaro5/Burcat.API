@@ -14,6 +14,7 @@ namespace Burcat.API
     [BurcatIdentity("77f5026a-c00d-4199-9031-b3c17a0d4845")]
     [BurcatUnique(nameof(Token))]
     [Description("A signed-in session that lets a member use their account.")]
+    [DisplayName("Sign-in session")]
     public abstract class Session : BurcatObject, IInterfaceObject
     {
         /// <summary>The supported session header identity, without a credential value.</summary>
@@ -57,7 +58,7 @@ namespace Burcat.API
         [NotBurcatInvokable]
         public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
             => (operation & ~Burcat.API.Development.OpeartionLevel.All) == 0
-                && ((operation & Burcat.API.Development.OpeartionLevel.Create) == 0 || (InterfaceOptions.TryFind(Owner) is Member owner && !owner.IsBanned))
+                && ((operation & Burcat.API.Development.OpeartionLevel.Create) == 0 || (InterfaceLookup.TryFind(Owner) is Member owner && !owner.IsBanned))
                 && ((operation & (Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)) == 0 || Owner == member);
 
 

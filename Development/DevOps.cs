@@ -26,6 +26,7 @@ namespace Burcat.API.Development
     [BurcatIdentity("8e8e6a23-1262-433e-b946-331ec4f0410e")]
     [BurcatUnique(nameof(Member))]
     [Description("A member's development, moderation, or administration privileges and usage limits.")]
+    [DisplayName("Staff privileges")]
     public class DevOps : BurcatObject, IInterfaceObject
     {
         [AtomicAction]

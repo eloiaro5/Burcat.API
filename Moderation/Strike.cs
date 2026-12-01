@@ -11,7 +11,7 @@ using System.Xml.Linq;
 
 using System.ComponentModel;
 
-namespace Burcat.API.System
+namespace Burcat.API.Moderation
 {
     [BurcatIdentity("f458be78-37eb-4c0c-8e81-71278fd3d59e")]
     public enum StrikeSeverity : int
@@ -24,6 +24,7 @@ namespace Burcat.API.System
     [BurcatIdentity("9fa16afe-7f4c-47dc-81b0-84121e47906d")]
     [BurcatUnique(nameof(ResponseTo))]
     [Description("A moderation warning given to a member, with its severity and reason.")]
+    [DisplayName("Moderation warning")]
     public class Strike : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<DevOps> SetBy { get; }

@@ -20,7 +20,8 @@ namespace Burcat.API
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMemberModeration))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
     [Description("A member's account, profile, preferences, and account status.")]
-    public abstract class Member : BurcatObject, IInterfaceObject, IPublisher, IProfile, Burcat.API.System.IReport.IReportable
+    [DisplayName("Member account")]
+    public abstract class Member : BurcatObject, IInterfaceObject, IPublisher, IProfile, Burcat.API.Moderation.IReport.IReportable
     {
         [AtomicAction]
         public static Member? GetMember(string username) => (from a in InterfaceOptions.Provider.Get<Member>() where a.Email == username || a.Username == username select a).FirstOrDefault();
@@ -113,7 +114,7 @@ namespace Burcat.API
         [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public BurcatList<IPost> GetPosts()
         {
-            Politeness tolerance = Tolerance is BurcatIdentifier<Politeness> tID ? InterfaceOptions.Find(tID) : Politeness.GetNewMaximum(this);
+            Politeness tolerance = Tolerance is BurcatIdentifier<Politeness> tID ? InterfaceLookup.Find(tID) : Politeness.GetNewMaximum(this);
             return [.. GetPosts<PostMessage>(tolerance).Concat<IPost>(GetPosts<PostRepost>(tolerance)).Concat(GetPosts<PostImage>(tolerance)).Take(100)];
         }
 

@@ -14,6 +14,7 @@ namespace Burcat.API.Media
     [BurcatUnique(nameof(Post))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A post promoted to an audience for a payment.")]
+    [DisplayName("Promoted post")]
     public class MessageAdvertisement : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<IPost> Post { get; }

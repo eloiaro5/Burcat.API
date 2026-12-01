@@ -11,12 +11,13 @@ using static System.Collections.Specialized.BitVector32;
 
 using System.ComponentModel;
 
-namespace Burcat.API.System
+namespace Burcat.API.Moderation
 {
     [BurcatIdentity("860d6c84-e3ba-412e-a708-01a08ffd75c0")]
     [BurcatUnique(nameof(Name))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
     [Description("A country and its standard identifying codes.")]
+    [DisplayName("Country")]
     public class Country : BurcatObject, IInterfaceObject
     {
         [Length(1, 64)]

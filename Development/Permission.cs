@@ -22,6 +22,7 @@ namespace Burcat.API.Development
 
     [BurcatIdentity("b454af1b-4433-4521-ae4a-8510d4e27435")]
     [Description("The access an application requests to view or change your information.")]
+    [DisplayName("Application permission")]
     public class Permission : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<Application> Application { get; }

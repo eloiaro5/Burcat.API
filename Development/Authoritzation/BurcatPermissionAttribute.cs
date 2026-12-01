@@ -8,5 +8,9 @@ namespace Burcat.API.Development
     {
         /// <summary>The allowed or required operation flags. Selection is included in every level.</summary>
         public OpeartionLevel Permissions { get; } = permissions;
+
+        /// <summary>Allows a SelectOnly action on a service outside IInterfaceObject; the service is responsible for protecting its returned data.</summary>
+        /// <remarks>This declaration does not enforce that the method has no side effects.</remarks>
+        public bool ReadOnlyService { get; set; }
     }
 }

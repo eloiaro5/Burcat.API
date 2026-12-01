@@ -10,6 +10,7 @@ namespace Burcat.API.Media
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateImagePost))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A post that shares an image with a title, message, and tags.")]
+    [DisplayName("Image post")]
     public class PostImage : BurcatObject, IPost
     {
         public BurcatIdentifier<Member> Owner { get; }
@@ -26,8 +27,7 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Delete)]
-        [BurcatContentDeletion]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Modify)]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()
         {
@@ -41,7 +41,7 @@ namespace Burcat.API.Media
         public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
             => (operation & ~(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify)) == 0
                 && (operation == Burcat.API.Development.OpeartionLevel.SelectOnly || (member is BurcatIdentifier<Member> actor && Owner == actor
-                    && ((operation & Burcat.API.Development.OpeartionLevel.Create) == 0 || InterfaceOptions.Find(Faction).CanPost(actor))));
+                    && ((operation & Burcat.API.Development.OpeartionLevel.Create) == 0 || Burcat.API.InterfaceLookup.Find(Faction).CanPost(actor))));
 
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Image, Politeness, Faction, Title, Message, Tags, PostDate];

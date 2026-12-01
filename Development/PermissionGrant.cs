@@ -10,20 +10,13 @@ namespace Burcat.API.Development
     [BurcatUnique(nameof(Owner), nameof(Permission))]
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidatePermissionGrantPermission))]
     [Description("Your approval for an application to access specific information or features.")]
+    [DisplayName("Application permission grant")]
     public class PermissionGrant : BurcatObject, IInterfaceObject
     {
         /// <summary>Checks the member's grant to this application for the object's class and CRUD operation. Zero denotes selection.</summary>
         [NotBurcatInvokable]
         public static bool HasGrant(BurcatIdentifier<Application> application, BurcatIdentifier<Member> member, IInterfaceObject target, OpeartionLevel operation)
-        {
-            if (!InterfaceOptions.IsApplicationPermissionAllowed(target.GetType(), operation)) return false;
-            Guid classID = BurcatChat.GetClassIdentity(target);
-            return (from grant in InterfaceOptions.Provider.Get<PermissionGrant>()
-                    join permission in InterfaceOptions.Provider.Get<Permission>() on (Guid)grant.Permission equals permission.Identifier
-                    where grant.Owner == member && permission.Application == application && permission.InterfaceClassID == classID
-                        && (permission.PermissionLevel & operation) == operation
-                    select true).Any();
-        }
+            => ApplicationAuthorization.HasGrant(application, member, target, operation);
 
         public BurcatIdentifier<Member> Owner { get; }
         public BurcatIdentifier<Permission> Permission { get; set; }

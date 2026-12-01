@@ -11,6 +11,7 @@ namespace Burcat.API
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateIconography))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A profile picture a member can use, with a name and content rating.")]
+    [DisplayName("Profile picture")]
     public class MemberIconography : BurcatObject, IInterfaceObject, IIconography
     {
         public BurcatIdentifier<Member> Owner { get; }

@@ -13,6 +13,7 @@ namespace Burcat.API
     [BurcatIdentity("5c0ea179-74df-4391-bb47-473fc9229bca")]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("An image used in posts, comments, profile pictures, or other content.")]
+    [DisplayName("Image")]
     public class Image : BurcatObject, IInterfaceObject
     {
         [NotBurcatInvokable]
@@ -37,8 +38,8 @@ namespace Burcat.API
         [ParameterlessRollbackAction(nameof(DeleteImage))]
         [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Modify)]
         public virtual void SetImage([BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateImageData))] byte[] data) => File.WriteAllBytes($"{ImagesPath}{Identifier}.png", ResizeImage(data, 512, 512));
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Delete)]
-        [Burcat.API.Media.BurcatMediaDeletion]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Modify)]
+        [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMediaFileDeletion))]
         public virtual void DeleteImage()
         {
             if (File.Exists($"{ImagesPath}{Identifier}.png"))

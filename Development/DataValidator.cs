@@ -1,8 +1,8 @@
-﻿using Burcat.API.Development;
+using Burcat.API.Development;
 using Burcat.API.Market;
 using Burcat.API.Market.Passes;
 using Burcat.API.Media;
-using Burcat.API.System;
+using Burcat.API.Moderation;
 using BurcatProtocol;
 using System;
 using System.Collections.Generic;
@@ -15,10 +15,10 @@ namespace Burcat.API
     {
         public static ValidationResult? ValidatePermissionGrantPermission(PermissionGrant grant)
         {
-            Permission? permission = InterfaceOptions.TryFind(grant.Permission);
+            Permission? permission = InterfaceLookup.TryFind(grant.Permission);
             if (permission is null || !BurcatChat.AcceptedIdentities.TryGetType(permission.InterfaceClassID, out Type? targetType)
                 || !typeof(IInterfaceObject).IsAssignableFrom(targetType)
-                || !InterfaceOptions.IsApplicationPermissionAllowed(targetType, permission.PermissionLevel))
+                || !ApplicationAuthorization.IsAllowed(targetType, permission.PermissionLevel))
                 return new ValidationResult("The requested permission exceeds the target class's allowed application permissions.");
             return ValidationResult.Success;
         }

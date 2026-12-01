@@ -17,6 +17,7 @@ namespace Burcat.API
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidatePseudonym))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("An alternative display name a member can show to other users.")]
+    [DisplayName("Pseudonym")]
     public class Pseudonym : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<Member> Owner { get; }

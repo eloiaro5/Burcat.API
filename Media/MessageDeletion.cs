@@ -9,6 +9,7 @@ namespace Burcat.API.Media
     [BurcatUnique(nameof(Message))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A record of who requested a message's removal and when.")]
+    [DisplayName("Message removal record")]
     public class MessageDeletion : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<Member> Requester { get; }
@@ -23,7 +24,7 @@ namespace Burcat.API.Media
             if ((operation & ~Burcat.API.Development.OpeartionLevel.All) != 0) return false;
             if (operation == Burcat.API.Development.OpeartionLevel.SelectOnly) return true;
             if (member is null || Requester != member) return false;
-            IMessage? message = MessageLookup.TryFindMessage(Message.Value);
+            IMessage? message = Burcat.API.Media.InterfaceLookup.TryFindMessage(Message.Value);
             return message is not null && CanDeleteContent(message, member);
         }
 
@@ -35,7 +36,7 @@ namespace Burcat.API.Media
             if (Burcat.API.Development.DevOps.HasGrade(member, Burcat.API.Development.DevOpsGrade.Moderator)) return true;
             if (message.Owner == member) return true;
             if (message is not IPost post) return false;
-            if (InterfaceOptions.Find(post.Faction).Owner == member) return true;
+            if (Burcat.API.InterfaceLookup.Find(post.Faction).Owner == member) return true;
 
             return (from membership in InterfaceOptions.Provider.Get<FactionMembership>()
                  join role in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)membership.Role equals role.Identifier

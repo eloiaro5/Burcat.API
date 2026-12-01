@@ -9,6 +9,7 @@ namespace Burcat.API.Media
     [BurcatUnique(nameof(Post), nameof(With))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A member's collaboration on a post.")]
+    [DisplayName("Post collaboration")]
     public class MessageCollaboration : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<IPost> Post { get; }

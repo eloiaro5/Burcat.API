@@ -6,23 +6,22 @@ using System.ComponentModel.DataAnnotations;
 
 using System.ComponentModel;
 
-namespace Burcat.API.System
+namespace Burcat.API.Moderation
 {
-    [BurcatIdentity("231a8cf7-f56f-44e1-86c4-6090e196c120")]
-    [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateCopyrightReport))]
+    [BurcatIdentity("208599b5-4de4-4d94-9e85-7c80bb9d9f35")]
+    [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateReportTarget))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create)]
-    [Description("A report of possible copyright infringement, with a description and original source.")]
-    public class ReportCopyright : BurcatObject, IReport
+    [Description("A report describing a problem with a message, member, faction, or application.")]
+    [DisplayName("General report")]
+    public class ReportGeneral : BurcatObject, IReport
     {
         public BurcatIdentifier<Member> Reporter { get; }
         public BurcatIdentifier<IReport.IReportable> Accused { get; }
         [Length(32, 8192)]
-        public string InfringementDescription { get; }
-        public string URL { get; }
-        [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateDateEqualOrUnderNow))]
+        public string Description { get; }
         public DateTime SetIn { get; }
 
-        public ReportCopyright(BurcatIdentifier<Member> reporter, BurcatIdentifier<IReport.IReportable> message, string infringementDescription, string url, DateTime setIn = default) { Reporter = reporter; Accused = message; InfringementDescription = infringementDescription; URL = url; SetIn = setIn == default ? DateTime.Now : setIn; }
+        public ReportGeneral(BurcatIdentifier<Member> reporter, BurcatIdentifier<IReport.IReportable> message, string description, DateTime setIn = default) { Reporter = reporter; Accused = message; Description = description; SetIn = setIn == default ? DateTime.Now : setIn; }
 
         [NotBurcatInvokable]
         public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
@@ -34,6 +33,6 @@ namespace Burcat.API.System
         }
 
 
-        public override object?[] GetBurcatConstructionValues() => [Reporter, Accused, InfringementDescription, URL, SetIn];
+        public override object?[] GetBurcatConstructionValues() => [Reporter, Accused, Description, SetIn];
     }
 }

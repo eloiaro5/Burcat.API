@@ -11,6 +11,7 @@ namespace Burcat.API.Development
     [BurcatUnique(nameof(Application), nameof(With))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A developer's collaboration on an application.")]
+    [DisplayName("Application collaboration")]
     public class ApplicationCollaboration : BurcatObject, ICollaboration
     {
         public BurcatIdentifier<Application> Application { get; }

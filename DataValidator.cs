@@ -1,5 +1,5 @@
 ﻿﻿using Burcat.API.Media;
-using Burcat.API.System;
+using Burcat.API.Moderation;
 using Burcat.API.Market.Passes;
 using BurcatProtocol;
 using System.ComponentModel.DataAnnotations;
@@ -38,7 +38,7 @@ namespace Burcat.API
         /// <summary>Validates membership identity and ensures an assigned role belongs to the membership's faction.</summary>
         public static ValidationResult? ValidateFactionRoleAssignment(FactionMembership membership)
         {
-            FactionMembership? current = InterfaceOptions.TryFind<FactionMembership>(membership);
+            FactionMembership? current = InterfaceLookup.TryFind<FactionMembership>(membership);
             if (current is not null && (current.Faction != membership.Faction || current.Member != membership.Member))
                 return new("An existing membership's faction and member cannot be changed.");
 
@@ -48,7 +48,7 @@ namespace Burcat.API
 
             if (membership.Role is BurcatIdentifier<FactionRole> roleID)
             {
-                FactionRole? role = InterfaceOptions.TryFind(roleID);
+                FactionRole? role = InterfaceLookup.TryFind(roleID);
                 if (role is null || role.Faction != membership.Faction) return new("The assigned role must exist in the membership's faction.");
             }
 
@@ -58,15 +58,15 @@ namespace Burcat.API
         public static ValidationResult? ValidatePseudonym(Pseudonym pseudonym)
         {
             IBurcatQueryProvider provider = InterfaceOptions.Provider;
-            Politeness politeness = InterfaceOptions.Find(pseudonym.Politeness);
-            int expected = InterfaceOptions.TryFind<Pseudonym>(pseudonym) is null ? 0 : 1;
+            Politeness politeness = InterfaceLookup.Find(pseudonym.Politeness);
+            int expected = InterfaceLookup.TryFind<Pseudonym>(pseudonym) is null ? 0 : 1;
             return (from pt in provider.Get<Pseudonym>() join p in provider.Get<Politeness>() on (Guid)pt.Politeness equals p.Identifier where pseudonym.Owner == p.Owner select p).AsEnumerable().Count(p => p == politeness) > expected
             ? new("Only can exist one pseudonym with each politness combination.") : ValidationResult.Success;
         }
 
         public static ValidationResult? ValidateIconography(IIconography icon)
         {
-            Politeness politeness = InterfaceOptions.Find(InterfaceOptions.Find(icon.Icon).Politeness);
+            Politeness politeness = InterfaceLookup.Find(InterfaceLookup.Find(icon.Icon).Politeness);
             IBurcatQueryProvider provider = InterfaceOptions.Provider;
             int expected = provider.Get<MemberIconography>().Any(value => value.Identifier == icon.Identifier)
                 || provider.Get<MissionIcononography>().Any(value => value.Identifier == icon.Identifier) ? 1 : 0;

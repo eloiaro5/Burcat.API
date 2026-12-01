@@ -11,6 +11,7 @@ namespace Burcat.API.Media
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageComment))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A comment that can contain text, an image, or a video and reply to another message.")]
+    [DisplayName("Comment")]
     public class CommentMessage : BurcatObject, IComment
     {
         public BurcatIdentifier<Member> Owner { get; }
@@ -35,8 +36,7 @@ namespace Burcat.API.Media
 
         /// <inheritdoc />
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Delete)]
-        [BurcatContentDeletion]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Modify)]
         [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMessageDeletion))]
         public void Delete()
         {

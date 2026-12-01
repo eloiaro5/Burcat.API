@@ -4,11 +4,12 @@ using BurcatProtocol.Annotations;
 
 using System.ComponentModel;
 
-namespace Burcat.API.System
+namespace Burcat.API.Moderation
 {
     [BurcatIdentity("63d0048a-8bac-410a-8cd2-5d0c82741e35")]
     [BurcatUnique(nameof(Closure), nameof(BannedIn))]
     [Description("Restricts reported content in a country following a moderation decision.")]
+    [DisplayName("Country content restriction")]
     public class AccusationBan : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<AccusationClosure> Closure { get; }

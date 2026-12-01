@@ -19,7 +19,8 @@ namespace Burcat.API.Development
     [BurcatUnique(nameof(Owner), nameof(Name))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("An application connected to Burcat, with its name, icon, and description.")]
-    public abstract class Application : BurcatObject, ICollaborative, Burcat.API.System.IReport.IReportable
+    [DisplayName("Application")]
+    public abstract class Application : BurcatObject, ICollaborative, Burcat.API.Moderation.IReport.IReportable
     {
         public static BurcatHeader BuildHeader(Guid apiKey) => new(Header.Package, Header.Name, apiKey.ToString());
         public static BurcatHeader Header { get; } = new(InterfaceOptions.PackageID, "APIKey");
@@ -39,7 +40,7 @@ namespace Burcat.API.Development
         [NotBurcatInvokable]
         public bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member)
             => (operation & ~OpeartionLevel.All) == 0
-                && (operation == OpeartionLevel.SelectOnly || (member is not null && InterfaceOptions.Find(Owner).Member == member));
+                && (operation == OpeartionLevel.SelectOnly || (member is not null && InterfaceLookup.Find(Owner).Member == member));
 
 
         public override object?[] GetBurcatConstructionValues() => [Owner, Name, Icon, Description];

@@ -10,7 +10,7 @@ using System.Text;
 namespace Burcat.API.Media
 {
     [BurcatIdentity("f9397374-3ff7-4a06-8e62-6f9eae16f080")]
-    public interface IMessage : Burcat.API.System.IReport.IReportable
+    public interface IMessage : Burcat.API.Moderation.IReport.IReportable
     {
         BurcatIdentifier<Member> Owner { get; }
         BurcatIdentifier<Politeness> Politeness { get; }

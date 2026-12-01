@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Burcat.API.System
+namespace Burcat.API.Moderation
 {
     [BurcatUnique(nameof(Accused), nameof(Reporter))]
     public interface IReport : IInterfaceObject

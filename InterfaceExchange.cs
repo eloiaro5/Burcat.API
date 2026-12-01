@@ -14,8 +14,7 @@ namespace Burcat.API
         public Guid Revision { get; set => throw new InvalidOperationException(); } = Guid.Empty;
 
         [AtomicAction]
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
-        [Burcat.API.Development.BurcatReadOnlyService]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly, ReadOnlyService = true)]
         public abstract BurcatList<Faction> DoFactionSearch(Member? member, string? search, Pagination pagination);
 
         BurcatField[] IBurcatObject.GetBurcatFields() => [];

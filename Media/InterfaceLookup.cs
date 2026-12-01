@@ -3,9 +3,19 @@ using System.Linq.Expressions;
 
 namespace Burcat.API.Media
 {
-    /// <summary>Queries concrete post tables and combines their results after SQL filtering.</summary>
-    public static class Queries
+    /// <summary>Looks up messages and posts across their concrete storage types.</summary>
+    [BurcatIdentity("e248e241-6d4e-4c70-aab8-1e3159fbacb0")]
+    public static partial class InterfaceLookup
     {
+        /// <summary>Finds a message, or returns null when it does not exist.</summary>
+        public static IMessage? TryFindMessage(Guid identifier)
+            => Burcat.API.InterfaceLookup.TryFind(new BurcatIdentifier<CommentMessage>(identifier)) as IMessage
+                ?? TryFind(InterfaceOptions.Provider, identifier);
+
+        /// <summary>Finds a message or throws when it does not exist.</summary>
+        public static IMessage FindMessage(BurcatIdentifier<IMessage> identifier)
+            => TryFindMessage(identifier.Value) ?? throw new InvalidOperationException("The referenced message does not exist.");
+
         /// <summary>Returns matching posts, preserving their concrete types. Further enumeration operators run in memory.</summary>
         public static IEnumerable<IPost> Where(IBurcatQueryProvider provider, Expression<Func<IPost, bool>> predicate)
         {

@@ -8,11 +8,12 @@ using System.Runtime.InteropServices;
 
 using System.ComponentModel;
 
-namespace Burcat.API.System
+namespace Burcat.API.Moderation
 {
     [BurcatIdentity("e1e24664-95d2-4936-8a9d-a8d23cc3d441")]
     [BurcatUnique(nameof(Report), nameof(ClosedIn))]
     [Description("A moderator's decision to close a report, including the reason and date.")]
+    [DisplayName("Report decision")]
     public class AccusationClosure : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<IReport> Report { get; }

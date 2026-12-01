@@ -8,6 +8,7 @@ namespace Burcat.API.Media
     [BurcatIdentity("32f310a4-1d98-4905-bb3c-e58905300e3f")]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("Includes or excludes a faction's audience from a promoted post.")]
+    [DisplayName("Promoted post faction audience")]
     public class MatchmakingFaction : BurcatObject, IMatchmaking
     {
         public BurcatIdentifier<Faction> Faction { get; }

@@ -9,6 +9,7 @@ namespace Burcat.API
     [BurcatUnique(nameof(From), nameof(To))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A member's choice to block another member.")]
+    [DisplayName("Member block")]
     public class MemberBan : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<Member> From { get; }

@@ -21,6 +21,7 @@ namespace Burcat.API
     [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateFactionRole))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A named role that sets a faction member's rank and permissions.")]
+    [DisplayName("Faction role")]
     public class FactionRole : BurcatObject, IInterfaceObject
     {
         public BurcatIdentifier<Faction> Faction { get; }
@@ -66,7 +67,7 @@ namespace Burcat.API
 
         [NotBurcatInvokable]
         public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member)
-            => (operation & ~Burcat.API.Development.OpeartionLevel.All) == 0 && (operation == Burcat.API.Development.OpeartionLevel.SelectOnly || (member is not null && (InterfaceOptions.Find(Faction).Owner == member || (from m in InterfaceOptions.Provider.Get<FactionMembership>() join r in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)m.Role equals r.Identifier where m.Member == member && r.Faction == Faction && r.Level < Level && r.CanManageRoles == true select true).Any())));
+            => (operation & ~Burcat.API.Development.OpeartionLevel.All) == 0 && (operation == Burcat.API.Development.OpeartionLevel.SelectOnly || (member is not null && (InterfaceLookup.Find(Faction).Owner == member || (from m in InterfaceOptions.Provider.Get<FactionMembership>() join r in InterfaceOptions.Provider.Get<FactionRole>() on (Guid?)m.Role equals r.Identifier where m.Member == member && r.Faction == Faction && r.Level < Level && r.CanManageRoles == true select true).Any())));
 
 
         public override object?[] GetBurcatConstructionValues() => [Faction, Level, Name];

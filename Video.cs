@@ -15,6 +15,7 @@ namespace Burcat.API
     [BurcatIdentity("ef10c94a-3577-407c-976a-17b49d107fb8")]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
     [Description("A video shared as part of content on Burcat.")]
+    [DisplayName("Video")]
     public class Video : BurcatObject, IInterfaceObject
     {
         [NotBurcatInvokable]
@@ -40,8 +41,8 @@ namespace Burcat.API
             else throw new ArgumentException("The data is not from a MP4 video", nameof(data));
         }
 
-        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Delete)]
-        [Burcat.API.Media.BurcatMediaDeletion]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Modify)]
+        [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateMediaFileDeletion))]
         public virtual void DeleteVideo()
         {
             if (File.Exists($"{VideosPath}{Identifier}.mp4"))

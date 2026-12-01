@@ -15,4 +15,8 @@
     <ProjectReference Include="..\BurcatProtocol\BurcatProtocol.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Development\Authoritzation\" />
+  </ItemGroup>
+
 </Project>

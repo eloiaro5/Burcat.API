@@ -20,7 +20,8 @@ namespace Burcat.API
     [BurcatUnique(nameof(Name))]
     [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify)]
     [Description("A community where members share posts and take on roles.")]
-    public class Faction : BurcatObject, IInterfaceObject, Burcat.API.System.IReport.IReportable
+    [DisplayName("Faction")]
+    public class Faction : BurcatObject, IInterfaceObject, Burcat.API.Moderation.IReport.IReportable
     {
         public BurcatIdentifier<Member> Owner { get; }
         [Length(8, 64)]
@@ -35,7 +36,7 @@ namespace Burcat.API
         public SortedListSet<Member> GetMembers() => (SortedListSet<Member>)[..
             (from m in InterfaceOptions.Provider.Get<FactionMembership>()
             join a in InterfaceOptions.Provider.Get<Member>() on (Guid)m.Member equals a.Identifier
-            where m.Faction == this select a).AsEnumerable().Concat([InterfaceOptions.Find(Owner)])];
+            where m.Faction == this select a).AsEnumerable().Concat([InterfaceLookup.Find(Owner)])];
 
         [AtomicAction]
         [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
@@ -43,7 +44,7 @@ namespace Burcat.API
             (from b in InterfaceOptions.Provider.Get<FactionBan>()
             join a in InterfaceOptions.Provider.Get<Member>() on (Guid)b.Member equals a.Identifier
             where b.Faction == this select new { Ban = b, Member = a }).AsEnumerable()
-            .Where(value => IInterfaceObject.SetUp(value.Ban, Burcat.API.Development.OpeartionLevel.SelectOnly, InterfaceOptions.LocalApplication.Value,
+            .Where(value => Burcat.API.Development.Authorization.IsAllowed(value.Ban, Burcat.API.Development.OpeartionLevel.SelectOnly, InterfaceOptions.LocalApplication.Value,
                 InterfaceOptions.LocalSession.Value?.Owner, InterfaceOptions.RootApplication.Value))
             .Select(value => value.Member)];
 
