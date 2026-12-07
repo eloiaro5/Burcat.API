@@ -1,5 +1,5 @@
 ﻿﻿using Burcat.API.Media;
-using Burcat.API.System;
+using Burcat.API.Moderation;
 using BurcatProtocol;
 using System;
 using System.Collections.Generic;
@@ -11,15 +11,72 @@ namespace Burcat.API
 {
     public static partial class DataValidator
     {
-        public static ValidationResult? ValidateMessagePost(MessagePost post)
+        /// <summary>Protects media belonging to an investigated creator or referenced by an investigated member's message.</summary>
+        public static ValidationResult? ValidateMediaFileDeletion(IInterfaceObject media)
         {
-            if (post.ResponseTo is not null && post.ResponseTo.Value.Value == post.Identifier) return new("Cannot respond to the same message.");
-            else if (post.Image is not null && post.Video is not null) return new("Cannot create a message with an image and a video attached.");
-            else if (post.Image is BurcatIdentifier<Image> image && InterfaceOptions.Find(image).Politeness != post.Politeness) return new("Cannot create a post where the post and the image have distinct politenesses.");
-            else if (post.Video is BurcatIdentifier<Video> video && InterfaceOptions.Find(video).Politeness != post.Politeness) return new("Cannot create a post where the post and the image have distinct politenesses.");
+            BurcatIdentifier<Member> creator;
+            IEnumerable<IMessage> messages;
+            Guid id = media.Identifier;
+            switch (media)
+            {
+                case Image image:
+                    creator = image.Creator;
+                    messages = InterfaceOptions.Provider.Get<CommentMessage>().Where(comment => comment.Image != (BurcatIdentifier<Image>?)null && (Guid)comment.Image == id).AsEnumerable().Cast<IMessage>()
+                        .Concat(InterfaceOptions.Provider.Get<PostImage>().Where(post => post.Image != (BurcatIdentifier<Image>?)null && (Guid)post.Image == id));
+                    break;
+                case Video video:
+                    creator = video.Creator;
+                    messages = InterfaceOptions.Provider.Get<CommentMessage>().Where(comment => comment.Video != (BurcatIdentifier<Video>?)null && (Guid)comment.Video == id).AsEnumerable();
+                    break;
+                default:
+                    throw new ArgumentException("The object must be an image or video.", nameof(media));
+            }
+            return Burcat.API.InterfaceLookup.Find(creator).IsUnderInvestigation || messages.Any(message => Burcat.API.InterfaceLookup.Find(message.Owner).IsUnderInvestigation)
+                ? new("Media cannot be removed while its creator or a member whose message references it is under investigation.")
+                : ValidationResult.Success;
+        }
+
+        /// <summary>Requires a deletion record, an owner who is not under investigation, and removal of attached media files.</summary>
+        public static ValidationResult? ValidateMessageDeletion(IMessage message)
+        {
+            if (Burcat.API.InterfaceLookup.Find(message.Owner).IsUnderInvestigation)
+                return new("Message information cannot be deleted while its owner is under investigation.");
+
+            if (!InterfaceOptions.Provider.Get<MessageDeletion>().Any(deletion => (Guid)deletion.Message == message.Identifier))
+                return new("A message deletion record must exist before its information can be deleted.");
+
+            return message switch
+            {
+                CommentMessage { Image: BurcatIdentifier<Image> image } when File.Exists(Path.Combine(Image.ImagesPath, $"{image.Value}.png"))
+                    => new("The attached image must be removed before the comment information can be deleted."),
+                CommentMessage { Video: BurcatIdentifier<Video> video } when File.Exists(Path.Combine(Video.VideosPath, $"{video.Value}.mp4"))
+                    => new("The attached video must be removed before the comment information can be deleted."),
+                PostImage { Image: BurcatIdentifier<Image> image } when File.Exists(Path.Combine(Image.ImagesPath, $"{image.Value}.png"))
+                    => new("The image must be removed before the post information can be deleted."),
+                _ => ValidationResult.Success
+            };
+        }
+
+        public static ValidationResult? ValidateMessageComment(CommentMessage comment)
+        {
+            if (comment.ResponseTo is not null && comment.ResponseTo.Value.Value == comment.Identifier) return new("Cannot respond to the same message.");
+            else if (comment.Image is not null && comment.Video is not null) return new("Cannot create a comment with an image and a video attached.");
+            else if (comment.Image is BurcatIdentifier<Image> image && Burcat.API.InterfaceLookup.TryFind(image)?.Politeness != comment.Politeness) return new("Cannot create a comment where the comment and the image have distinct politenesses.");
+            else if (comment.Video is BurcatIdentifier<Video> video && Burcat.API.InterfaceLookup.TryFind(video)?.Politeness != comment.Politeness) return new("Cannot create a comment where the comment and the video have distinct politenesses.");
             else return ValidationResult.Success;
         }
-        public static ValidationResult? ValidateImagePost(ImagePost post) => InterfaceOptions.UseProvider(provider => (from i in provider.Get<Image>() where i.Identifier == (Guid)post.Image select (Guid)i.Politeness).FirstOrDefault() == (Guid)post.Politeness ? new("The image and the post can't have distinct politenesses.") : ValidationResult.Success);
+        public static ValidationResult? ValidateRepostPost(PostRepost post)
+        {
+            IPost target = Burcat.API.Media.InterfaceLookup.TryFind(InterfaceOptions.Provider, post.Post.Value) ?? throw new InvalidOperationException("The reposted post does not exist.");
+            if (target.Politeness != post.Politeness) return new("The repost and the post reposted can't have distinct politenesses.");
+            else return ValidationResult.Success;
+        }
+        public static ValidationResult? ValidateImagePost(PostImage post) => post.Image is BurcatIdentifier<Image> image
+            ? Burcat.API.InterfaceLookup.Find(image).Politeness != post.Politeness ? new("The image and the post can't have distinct politenesses.") : ValidationResult.Success
+            : ValidateDeletedPost(post);
+
+        private static ValidationResult? ValidateDeletedPost(IPost post) => post.Title == " " && post.Message == " " && post.Tags is null
+            ? ValidateMessageDeletion(post) : new("A post without its media or original post must have its content cleared.");
         public static ValidationResult? ValidatePostTags(string? tags)
         {
             if (tags is null) return ValidationResult.Success;
@@ -29,12 +86,12 @@ namespace Burcat.API
             else return ValidationResult.Success;
         }
 
-        public static ValidationResult? ValidateAdvertisementPost(AdvertisementPost post) => InterfaceOptions.UseProvider(provider => post.MaximumPoliteness is not null &&
-            (from p in provider.Get<Politeness>() where p == post.MaximumPoliteness select p).First()
+        public static ValidationResult? ValidateAdvertisementPost(MessageAdvertisement post) => post.MaximumPoliteness is not null &&
+            (from p in InterfaceOptions.Provider.Get<Politeness>() where p == post.MaximumPoliteness select p).First()
             <
-            (from pt in provider.Get<IPost>() join p in provider.Get<Politeness>() on (Guid)pt.Politeness equals p.Identifier where pt.Identifier == post.Identifier select p).First()
-            ? new("The maximum politeness needs to be null or, equal or over the post polinteness.") : ValidationResult.Success);
-        
+            Burcat.API.InterfaceLookup.Find((Burcat.API.Media.InterfaceLookup.TryFind(InterfaceOptions.Provider, post.Post.Value) ?? throw new InvalidOperationException("The advertised post does not exist.")).Politeness)
+            ? new("The maximum politeness needs to be null or, equal or over the post polinteness.") : ValidationResult.Success;
+
         public static ValidationResult? ValidatePostReactionReaction(string reaction)
         {
             if (string.IsNullOrWhiteSpace(reaction)) return new("Can only react to messages with a single emote.");

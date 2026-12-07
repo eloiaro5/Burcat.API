@@ -3,74 +3,42 @@ using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Xml.Linq;
 
 namespace Burcat.API.Development
 {
-    [BurcatIdentity("b454af1b-4433-4521-ae4a-8510d4e27435")]
-    public class Permission : BurcatObject, IInterfaceObject
+    [Flags]
+    public enum OpeartionLevel
     {
-        public BurcatIdentifier<DevelopStatus> Creator { get; }
-        public string Name { get; }
-        public bool Customizable { get; set; }
-        public bool CanPost { get; set; }
-        public bool CanReadConfidentialData { get; set; }
-        public bool CanSpend { get; set; }
-        public bool CanMangeIcons { get; set; }
-        public bool CanManageAlias { get; set; }
-        public bool CanManageAvatars { get; set; }
-        public bool CanManageGroups { get; set; }
-        public bool CanManageAuctions { get; set; }
-        public bool CanManageCards { get; set; }
-
-        public Permission(BurcatIdentifier<DevelopStatus> creator, string name, bool customizable) { Creator = creator; Name = name; Customizable = customizable; }
-
-        public override bool Equals(object? obj)
-        {
-            if (obj is null) return false;
-            else if (obj is Permission other) return this == other;
-            else return false;
-        }
-
-        public override int GetHashCode()
-        {
-            HashCode hashCode = new();
-
-            hashCode.Add(Customizable);
-            hashCode.Add(CanPost);
-            hashCode.Add(CanReadConfidentialData);
-            hashCode.Add(CanSpend);
-            hashCode.Add(CanMangeIcons);
-            hashCode.Add(CanManageAlias);
-            hashCode.Add(CanManageAvatars);
-            hashCode.Add(CanManageGroups);
-            hashCode.Add(CanManageAuctions);
-            hashCode.Add(CanManageCards);
-
-            return hashCode.ToHashCode();
-        }
-
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is not null && InterfaceOptions.UseProvider(provider => (from d in provider.Get<DevelopStatus>() where d == Creator && d.Member == member select true).Any());
-        public override object?[] GetBurcatConstructionValues() => [Customizable];
-
-        public static bool operator ==(Permission a, Permission b) => a.Customizable == b.Customizable && a.CanPost == b.CanPost && a.CanReadConfidentialData == b.CanReadConfidentialData && a.CanSpend == b.CanSpend && a.CanMangeIcons == b.CanMangeIcons && a.CanManageAlias == b.CanManageAlias && a.CanManageAvatars == b.CanManageAvatars && a.CanManageGroups == b.CanManageGroups && a.CanManageAuctions == b.CanManageAuctions && a.CanManageCards == b.CanManageCards;
-        public static bool operator !=(Permission a, Permission b) => !(a == b);
+        All = 7,
+        SelectOnly = 0,
+        Create = 1,
+        Modify = 2,
+        Delete = 4
     }
 
-    [BurcatIdentity("1147150e-a57b-4317-b389-3efa6f5ff3fd")]
-    [BurcatUnique(nameof(Owner), nameof(Application))]
-    public class PermissionGrant : BurcatObject, IInterfaceObject
+    [BurcatUnique(nameof(Application), nameof(InterfaceClassID))]
+    [BurcatIdentity("b454af1b-4433-4521-ae4a-8510d4e27435")]
+    [Description("The access an application requests to view or change your information.")]
+    [DisplayName("Application permission")]
+    public class Permission : BurcatObject, IInterfaceObject
     {
-        public BurcatIdentifier<Member> Owner { get; }
         public BurcatIdentifier<Application> Application { get; }
-        [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidatePermissionGrantPermission))]
-        public BurcatIdentifier<Permission> Granted { get; set; }
+        public Guid InterfaceClassID { get; }
+        public OpeartionLevel PermissionLevel { get; }
+        public bool IsOptional { get; }
 
-        public PermissionGrant(BurcatIdentifier<Member> owner, BurcatIdentifier<Application> application, BurcatIdentifier<Permission> granted) { Owner = owner; Application = application; Granted = granted; }
+        public Permission(BurcatIdentifier<Application> application, Guid interfaceClassID, OpeartionLevel permissionLevel, bool isOptional = true) { Application = application; InterfaceClassID = interfaceClassID; PermissionLevel = permissionLevel; IsOptional = isOptional; }
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
-        public override object?[] GetBurcatConstructionValues() => [Owner, Application, Granted];
+        [NotBurcatInvokable]
+        public bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~OpeartionLevel.All) == 0 && (operation == OpeartionLevel.SelectOnly
+                || (member is BurcatIdentifier<Member> memberID && (from a in InterfaceOptions.Provider.Get<Application>() join d in InterfaceOptions.Provider.Get<DevOps>() on (Guid)a.Owner equals d.Identifier where a.Identifier == (Guid)Application && d.Member == memberID select true).Any()));
+
+
+        public override object?[] GetBurcatConstructionValues() => [Application, InterfaceClassID, PermissionLevel, IsOptional];
     }
 }

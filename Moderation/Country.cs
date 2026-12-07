@@ -9,10 +9,15 @@ using System.Runtime.InteropServices;
 using System.Text;
 using static System.Collections.Specialized.BitVector32;
 
-namespace Burcat.API.System
+using System.ComponentModel;
+
+namespace Burcat.API.Moderation
 {
     [BurcatIdentity("860d6c84-e3ba-412e-a708-01a08ffd75c0")]
     [BurcatUnique(nameof(Name))]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
+    [Description("A country and its standard identifying codes.")]
+    [DisplayName("Country")]
     public class Country : BurcatObject, IInterfaceObject
     {
         [Length(1, 64)]
@@ -24,7 +29,9 @@ namespace Burcat.API.System
 
         public Country(string name) { Name = name; }
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevelopStatus.GetDevelopType(memberID) is DevelopStatusType type && (type & DevelopStatusType.System) == DevelopStatusType.System;
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Name];
     }
 }

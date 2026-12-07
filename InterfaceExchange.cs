@@ -1,5 +1,6 @@
-﻿using Burcat.API.Media;
+using Burcat.API.Media;
 using BurcatProtocol;
+using BurcatProtocol.Transactions;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,11 +13,13 @@ namespace Burcat.API
         public Guid Identifier { get; set => throw new InvalidOperationException(); } = Guid.Empty;
         public Guid Revision { get; set => throw new InvalidOperationException(); } = Guid.Empty;
 
-        public abstract BurcatList<Faction> DoFactionSearch(Member? member, string? search);
+        [AtomicAction]
+        [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly, ReadOnlyService = true)]
+        public abstract BurcatList<Faction> DoFactionSearch(Member? member, string? search, Pagination pagination);
 
-        public BurcatField[] GetBurcatFields() => [];
-        public bool SetBurcatField(BurcatField field) => false;
+        BurcatField[] IBurcatObject.GetBurcatFields() => [];
+        void IBurcatObject.SetBurcatFields(BurcatField[] fields) { }
 
-        public IBurcatObject?[] GetBurcatConstructionValues() => [];
+        IBurcatObject?[] IBurcatObject.GetBurcatConstructionValues() => [];
     }
 }

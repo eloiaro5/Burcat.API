@@ -1,0 +1,33 @@
+using BurcatProtocol;
+using BurcatProtocol.Annotations;
+using BurcatProtocol.Transactions;
+
+using System.ComponentModel;
+
+namespace Burcat.API.Development
+{
+    [BurcatIdentity("1147150e-a57b-4317-b389-3efa6f5ff3fd")]
+    [BurcatUnique(nameof(Owner), nameof(Permission))]
+    [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidatePermissionGrantPermission))]
+    [Description("Your approval for an application to access specific information or features.")]
+    [DisplayName("Application permission grant")]
+    public class PermissionGrant : BurcatObject, IInterfaceObject
+    {
+        /// <summary>Checks the member's grant to this application for the object's class and CRUD operation. Zero denotes selection.</summary>
+        [NotBurcatInvokable]
+        public static bool HasGrant(BurcatIdentifier<Application> application, BurcatIdentifier<Member> member, IInterfaceObject target, OpeartionLevel operation)
+            => ApplicationAuthorization.HasGrant(application, member, target, operation);
+
+        public BurcatIdentifier<Member> Owner { get; }
+        public BurcatIdentifier<Permission> Permission { get; set; }
+
+        public PermissionGrant(BurcatIdentifier<Member> owner, BurcatIdentifier<Permission> permission) { Owner = owner; Permission = permission; }
+
+        [NotBurcatInvokable]
+        public bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~OpeartionLevel.All) == 0 && member is not null && Owner == member;
+
+
+        public override object?[] GetBurcatConstructionValues() => [Owner, Permission];
+    }
+}

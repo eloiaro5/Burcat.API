@@ -1,4 +1,5 @@
-﻿using BurcatProtocol;
+﻿using Burcat.API.Development;
+using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using System;
 using System.Collections.Generic;
@@ -9,8 +10,10 @@ namespace Burcat.API
     public interface IInterfaceObject : IBurcatObject
     {
         [NotBurcatInvokable]
-        bool ShouldCreate(BurcatIdentifier<Member>? member) => false;
+        static bool SetUp(IInterfaceObject obj, OpeartionLevel operation, Application? application, BurcatIdentifier<Member>? member, bool trusted)
+            => Authorization.IsAllowed(obj, operation, application, member, trusted);
+
         [NotBurcatInvokable]
-        bool ShouldManage(BurcatIdentifier<Member>? member);
+        bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
     }
 }

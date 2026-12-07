@@ -1,5 +1,6 @@
 ﻿﻿using Burcat.API.Media;
-using Burcat.API.System;
+using Burcat.API.Moderation;
+using Burcat.API.Market.Passes;
 using BurcatProtocol;
 using System.ComponentModel.DataAnnotations;
 using System.Numerics;
@@ -23,22 +24,64 @@ namespace Burcat.API
         public static ValidationResult? ValidateDecimalBetweenZeroAndOne(decimal value) => value < 0 || value > 1 ? new($"The decimal must be between 0 and 1.") : ValidationResult.Success;
         public static ValidationResult? ValidateNullDecimalBetweenZeroAndOne(decimal? value) => value is not null && (value < 0 || value > 1) ? new($"The decimal must be null or between 0 and 1.") : ValidationResult.Success;
 
+        public static ValidationResult? ValidateFactionRole(FactionRole role)
+        {
+            if (role.InitialRole)
+            {
+                return InterfaceOptions.Provider.Get<FactionRole>()
+                .Any(existingRole => existingRole.Faction == role.Faction && existingRole.InitialRole && existingRole.Identifier != role.Identifier)
+                ? new("Only one role per faction can be the initial role.") : ValidationResult.Success;
+            }
+            else return ValidationResult.Success;
+        }
+
+        /// <summary>Validates membership identity and ensures an assigned role belongs to the membership's faction.</summary>
+        public static ValidationResult? ValidateFactionRoleAssignment(FactionMembership membership)
+        {
+            FactionMembership? current = InterfaceLookup.TryFind<FactionMembership>(membership);
+            if (current is not null && (current.Faction != membership.Faction || current.Member != membership.Member))
+                return new("An existing membership's faction and member cannot be changed.");
+
+            if (current is not null && current.Role != membership.Role && InterfaceOptions.LocalSession.Value is Session session
+                && !membership.SetUp(Burcat.API.Development.OpeartionLevel.Modify, session.Owner))
+                return new("The member cannot assign the requested role.");
+
+            if (membership.Role is BurcatIdentifier<FactionRole> roleID)
+            {
+                FactionRole? role = InterfaceLookup.TryFind(roleID);
+                if (role is null || role.Faction != membership.Faction) return new("The assigned role must exist in the membership's faction.");
+            }
+
+            return ValidationResult.Success;
+        }
+
         public static ValidationResult? ValidatePseudonym(Pseudonym pseudonym)
         {
-            Politeness politeness = InterfaceOptions.Find(pseudonym.Politeness);
-            int expected = InterfaceOptions.TryFind<Pseudonym>(pseudonym) is null ? 0 : 1;
-            return InterfaceOptions.UseProvider(provider => (from pt in provider.Get<Pseudonym>() join p in provider.Get<Politeness>() on (Guid)pt.Politeness equals p.Identifier where pseudonym.Owner == p.Owner select p)
-            .AsEnumerable().Count(p => p == politeness) > expected
-            ? new("Only can exist one pseudonym with each politness combination.") : ValidationResult.Success);
+            IBurcatQueryProvider provider = InterfaceOptions.Provider;
+            Politeness politeness = InterfaceLookup.Find(pseudonym.Politeness);
+            int expected = InterfaceLookup.TryFind<Pseudonym>(pseudonym) is null ? 0 : 1;
+            return (from pt in provider.Get<Pseudonym>() join p in provider.Get<Politeness>() on (Guid)pt.Politeness equals p.Identifier where pseudonym.Owner == p.Owner select p).AsEnumerable().Count(p => p == politeness) > expected
+            ? new("Only can exist one pseudonym with each politness combination.") : ValidationResult.Success;
         }
 
         public static ValidationResult? ValidateIconography(IIconography icon)
         {
-            Politeness politeness = InterfaceOptions.Find(InterfaceOptions.Find(icon.Icon).Politeness);
-            int expected = InterfaceOptions.TryFind<IIconography>(new(icon.Identifier)) is null ? 0 : 1;
-            return InterfaceOptions.UseProvider(provider => (from ic in provider.Get<IIconography>() join i in provider.Get<Image>() on (Guid)ic.Icon equals i.Identifier join p in provider.Get<Politeness>() on (Guid)i.Politeness equals p.Identifier where (Guid)icon.Owner == (Guid)p.Owner select p)
-            .AsEnumerable().Count(p => p == politeness) > expected
-            ? new("Only can exist one icon with each politness combination.") : ValidationResult.Success);
+            Politeness politeness = InterfaceLookup.Find(InterfaceLookup.Find(icon.Icon).Politeness);
+            IBurcatQueryProvider provider = InterfaceOptions.Provider;
+            int expected = provider.Get<MemberIconography>().Any(value => value.Identifier == icon.Identifier)
+                || provider.Get<MissionIcononography>().Any(value => value.Identifier == icon.Identifier) ? 1 : 0;
+            IEnumerable<Politeness> values = (from value in provider.Get<MemberIconography>()
+                join image in provider.Get<Image>() on (Guid)value.Icon equals image.Identifier
+                join valuePoliteness in provider.Get<Politeness>() on (Guid)image.Politeness equals valuePoliteness.Identifier
+                where (Guid)icon.Owner == (Guid)valuePoliteness.Owner
+                select valuePoliteness).AsEnumerable()
+                .Concat(from value in provider.Get<MissionIcononography>()
+                    join image in provider.Get<Image>() on (Guid)value.Icon equals image.Identifier
+                    join valuePoliteness in provider.Get<Politeness>() on (Guid)image.Politeness equals valuePoliteness.Identifier
+                    where (Guid)icon.Owner == (Guid)valuePoliteness.Owner
+                    select valuePoliteness);
+            return values.Count(value => value == politeness) > expected
+            ? new("Only can exist one icon with each politness combination.") : ValidationResult.Success;
         }
         public static ValidationResult? ValidateImageData(byte[] data)
         {

@@ -2,7 +2,7 @@
 using Burcat.API.Market;
 using Burcat.API.Market.Passes;
 using Burcat.API.Media;
-using Burcat.API.System;
+using Burcat.API.Moderation;
 using BurcatProtocol;
 using System;
 using System.Collections.Generic;

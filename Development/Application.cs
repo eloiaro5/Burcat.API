@@ -11,41 +11,38 @@ using System.Runtime.InteropServices;
 using System.Text;
 using static Burcat.API.ICollaboration;
 
+using System.ComponentModel;
+
 namespace Burcat.API.Development
 {
     [BurcatIdentity("f05a5af4-0b66-4450-b712-3c44442c88c1")]
-    public class Application : BurcatObject, ICollaborative
+    [BurcatUnique(nameof(Owner), nameof(Name))]
+    [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.Create | Burcat.API.Development.OpeartionLevel.Modify | Burcat.API.Development.OpeartionLevel.Delete)]
+    [Description("An application connected to Burcat, with its name, icon, and description.")]
+    [DisplayName("Application")]
+    public abstract class Application : BurcatObject, ICollaborative, Burcat.API.Moderation.IReport.IReportable
     {
-        public BurcatIdentifier<DevelopStatus> Creator { get; }
+        public static BurcatHeader BuildHeader(Guid apiKey) => new(Header.Package, Header.Name, apiKey.ToString());
+        public static BurcatHeader Header { get; } = new(InterfaceOptions.PackageID, "APIKey");
+
+        public BurcatIdentifier<DevOps> Owner { get; }
         [Length(4, 64)]
         public string Name { get; set; }
-        public BurcatIdentifier<Image> Icon { get; set; }
-        public BurcatIdentifier<Permission> Requirements { get; set; }
-        public string? Description { get; set; }
+        public BurcatIdentifier<Image>? Icon { get; set; }
+        [Length(32, 8192)]
+        public string Description { get; set; }
 
-        public Application(BurcatIdentifier<DevelopStatus> creator, string name, BurcatIdentifier<Image> icon, BurcatIdentifier<Permission> requirements) { Creator = creator; Name = name; Icon = icon; Requirements = requirements; }
-        public Application(BurcatIdentifier<DevelopStatus> creator, string name, BurcatIdentifier<Image> icon, BurcatIdentifier<Permission> requirements, string description) : this(creator, name, icon, requirements) { Description = description; }
+        public Application(BurcatIdentifier<DevOps> owner, string name, BurcatIdentifier<Image>? icon, string description) { Owner = owner; Name = name; Icon = icon; Description = description; }
 
-        //public ListSet<Development> GetDevelopers() => [.. from c in InterfaceConfiguration.Provider.GetQueryable<ApplicationCollaboration>(this) where c.Application == this select c.With]);
+        public abstract bool VerifyKey(Guid apiKey);
+        public abstract void RegenerateKey(Guid apiKey);
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is not null && InterfaceOptions.UseProvider(provider => (from d in provider.Get<DevelopStatus>() where d == Creator && d.Member == member select true).Any());
-        public override object?[] GetBurcatConstructionValues() => [Creator, Name, Icon, Requirements];
-    }
+        [NotBurcatInvokable]
+        public bool SetUp(OpeartionLevel operation, BurcatIdentifier<Member>? member)
+            => (operation & ~OpeartionLevel.All) == 0
+                && (operation == OpeartionLevel.SelectOnly || (member is not null && InterfaceLookup.Find(Owner).Member == member));
 
-    [BurcatIdentity("c89b0379-b24a-4a56-aa92-257b39eb934f")]
-    [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateApplicationCollaboration))]
-    [BurcatUnique(nameof(Application), nameof(With))]
-    public class ApplicationCollaboration : BurcatObject, ICollaboration
-    {
-        public BurcatIdentifier<Application> Application { get; }
-        public BurcatIdentifier<DevelopStatus> With { get; }
 
-        BurcatIdentifier<Member> ICollaboration.With => InterfaceOptions.UseProvider(provider => (from d in provider.Get<DevelopStatus>() where d == With select d.Member).First());
-        BurcatIdentifier<ICollaborative> ICollaboration.About => Application.Downcast<ICollaborative>();
-
-        public ApplicationCollaboration(BurcatIdentifier<Application> application, BurcatIdentifier<DevelopStatus> with) { Application = application; With = with; }
-
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is not null && InterfaceOptions.UseProvider(provider => (from a in provider.Get<Application>() join d in provider.Get<DevelopStatus>() on (Guid)a.Creator equals d.Identifier where a == Application && d.Member == member select true).Any());
-        public override object?[] GetBurcatConstructionValues() => [Application, With];
+        public override object?[] GetBurcatConstructionValues() => [Owner, Name, Icon, Description];
     }
 }

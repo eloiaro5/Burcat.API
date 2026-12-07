@@ -4,6 +4,7 @@ using Burcat.API.Media;
 using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using BurcatProtocol.Collections;
+using BurcatProtocol.Transactions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -31,9 +32,12 @@ namespace Burcat.API.Market.Collectionables
         public Envelope(string name, BurcatIdentifier<Image> icon, decimal price, DateTime endTime) : this(name, icon, price) { EndTime = endTime; }
         public Envelope(string name, BurcatIdentifier<Image> icon, decimal price, string description, DateTime endTime) : this(name, icon, price, description) { EndTime = endTime; }
 
-        public ListSet<EnvelopeCurrencyPrice> GetPrices() => InterfaceOptions.UseProvider(provider => (ListSet<EnvelopeCurrencyPrice>)[.. from p in provider.Get<EnvelopeCurrencyPrice>() where p.Envelope == this select p]);
-        public BurcatList<Probability> GetProbabilities() => InterfaceOptions.UseProvider(provider => (BurcatList<Probability>)[.. from p in provider.Get<Probability>() where p.Envelope == this select p]);
+        [AtomicAction]
+        public ListSet<EnvelopeCurrencyPrice> GetPrices() => (ListSet<EnvelopeCurrencyPrice>)[.. from p in InterfaceOptions.Provider.Get<EnvelopeCurrencyPrice>() where p.Envelope == this select p];
+        [AtomicAction]
+        public ListSet<Probability> GetProbabilities() => (ListSet<Probability>)[.. from p in InterfaceOptions.Provider.Get<Probability>() where p.Envelope == this select p];
 
+        [AtomicAction]
         public BurcatList<CardLevel> RollCards()
         {
             return new();
@@ -41,7 +45,9 @@ namespace Burcat.API.Market.Collectionables
             //return [.. from p in GetProbabilities() where p.Chance >= (decimal)rnd.NextDouble() select p.CardLevel]);
         }
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevelopStatus.GetDevelopType(memberID) is DevelopStatusType type && (type & DevelopStatusType.Showrunner) == DevelopStatusType.Showrunner;
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Name, Icon, Price];
     }
 
@@ -58,7 +64,9 @@ namespace Burcat.API.Market.Collectionables
 
         public EnvelopeCurrencyPrice(BurcatIdentifier<Envelope> envelope, BurcatIdentifier<Currency> currency, int amount) { Envelope = envelope; Currency = currency; Amount = amount; }
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevelopStatus.GetDevelopType(memberID) is DevelopStatusType type && (type & DevelopStatusType.Showrunner) == DevelopStatusType.Showrunner;
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Envelope, Currency, Amount];
     }
 }

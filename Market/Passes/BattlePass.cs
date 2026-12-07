@@ -4,6 +4,7 @@ using Burcat.API.Media;
 using BurcatProtocol;
 using BurcatProtocol.Annotations;
 using BurcatProtocol.Collections;
+using BurcatProtocol.Transactions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -31,9 +32,12 @@ namespace Burcat.API.Market.Passes
         public BattlePass(string name, Image icon, decimal price, DateTime endTime) : this(name, icon, price) { EndTime = endTime; }
         public BattlePass(string name, Image icon, decimal price, string description, DateTime endTime) : this(name, icon, price, description) { EndTime = endTime; }
 
-        public ListSet<Mission> GetMissions() => InterfaceOptions.UseProvider(provider => (ListSet<Mission>)[.. provider.Get<Mission>().Where(m => m.Pass == this)]);
+        [AtomicAction]
+        public ListSet<Mission> GetMissions() => (ListSet<Mission>)[.. InterfaceOptions.Provider.Get<Mission>().Where(m => m.Pass == this)];
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevelopStatus.GetDevelopType(memberID) is DevelopStatusType type && (type & DevelopStatusType.Showrunner) == DevelopStatusType.Showrunner;
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Name, Icon, Price];
     }
 
@@ -50,7 +54,9 @@ namespace Burcat.API.Market.Passes
 
         public BattlePassCurrencyPrice(BurcatIdentifier<BattlePass> pass, BurcatIdentifier<Currency> currency, int amount) { Pass = pass; Currency = currency; Amount = amount; }
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevelopStatus.GetDevelopType(memberID) is DevelopStatusType type && (type & DevelopStatusType.Showrunner) == DevelopStatusType.Showrunner;
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Pass, Currency, Amount];
     }
 
@@ -64,18 +70,21 @@ namespace Burcat.API.Market.Passes
 
         public BattlePassEntry(BurcatIdentifier<Member> owner, BurcatIdentifier<BattlePass> pass, DateTime? obtainedIn) { Owner = owner; Pass = pass; ObtainedIn = obtainedIn ?? DateTime.Now; }
 
+        [AtomicAction]
         public ListSet<Mission> GetAvaliableMissions()
         {
-            return InterfaceOptions.UseProvider(provider => (ListSet<Mission>)[.. 
-                from mission in provider.Get<Mission>().Where(m => m.Pass == Pass)
-                let dependencies = provider.Get<MissionDependency>().Where(d => d.Mission == mission).Select(d => d.DependsOn)
-                let completions = provider.Get<MissionCompletion>().Where(c => c.Entry == this).Select(c => c.Mission)
+            return (ListSet<Mission>)[..
+                from mission in InterfaceOptions.Provider.Get<Mission>().Where(m => m.Pass == Pass)
+                let dependencies = InterfaceOptions.Provider.Get<MissionDependency>().Where(d => d.Mission == mission).Select(d => d.DependsOn)
+                let completions = InterfaceOptions.Provider.Get<MissionCompletion>().Where(c => c.Entry == this).Select(c => c.Mission)
                 where dependencies.All(d => completions.Contains(d))
                 select mission
-            ]);
+            ];
         }
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Owner, Pass, ObtainedIn];
     }
 }

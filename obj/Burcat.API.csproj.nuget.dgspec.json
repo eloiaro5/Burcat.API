@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj": {}
+    "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj": {}
   },
   "projects": {
-    "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj": {
+    "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj",
+        "projectUniqueName": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj",
         "projectName": "Burcat.API",
-        "projectPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj",
-        "packagesPath": "C:\\Users\\eloic\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatDB.API\\obj\\",
+        "projectPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\Burcat.API.csproj",
+        "packagesPath": "C:\\Users\\eloi.carbo\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatDB.API\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\eloic\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\eloi.carbo\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -26,6 +26,7 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -33,8 +34,8 @@
             "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj": {
-                "projectPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj"
+              "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj": {
+                "projectPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj"
               }
             }
           }
@@ -49,7 +50,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.300"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net10.0": {
@@ -62,7 +63,7 @@
             },
             "SixLabors.ImageSharp": {
               "target": "Package",
-              "version": "[3.1.12, )"
+              "version": "[4.1.3, )"
             }
           },
           "imports": [
@@ -81,7 +82,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -359,20 +360,20 @@
         }
       }
     },
-    "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj": {
+    "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
+        "projectUniqueName": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
         "projectName": "BurcatProtocol",
-        "projectPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
-        "packagesPath": "C:\\Users\\eloic\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\obj\\",
+        "projectPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
+        "packagesPath": "C:\\Users\\eloi.carbo\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\eloic\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\eloi.carbo\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -381,6 +382,7 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -400,7 +402,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.300"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net10.0": {
@@ -422,7 +424,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

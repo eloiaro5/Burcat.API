@@ -1,6 +1,7 @@
 using Burcat.API.Development;
 using BurcatProtocol;
 using BurcatProtocol.Annotations;
+using BurcatProtocol.Transactions;
 using BurcatProtocol.Collections;
 using System;
 using System.Collections.Generic;
@@ -21,9 +22,12 @@ namespace Burcat.API.Market.Collectionables
 
         public Avatar(BurcatIdentifier<Member> owner, string name) { Owner = owner; Name = name; }
 
-        public ListSet<Collocation> GetCollocations() => InterfaceOptions.UseProvider(provider => (ListSet<Collocation>)[.. from c in provider.Get<Collocation>() where c.Owner == this select c]);
+        [AtomicAction]
+        public ListSet<Collocation> GetCollocations() => (ListSet<Collocation>)[.. from c in InterfaceOptions.Provider.Get<Collocation>() where c.Owner == this select c];
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is not null && Owner == member;
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Owner, Name];
     }
 
@@ -40,7 +44,9 @@ namespace Burcat.API.Market.Collectionables
         public Item(BurcatIdentifier<CardLevel> association, string name, BurcatIdentifier<Image> representation) { Association = association; Name = name; Representation = representation; }
         public Item(BurcatIdentifier<CardLevel> association, string name, BurcatIdentifier<Image> representation, string description) : this(association, name, representation) { Description = description; }
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is BurcatIdentifier<Member> memberID && DevelopStatus.GetDevelopType(memberID) is DevelopStatusType type && (type & DevelopStatusType.Showrunner) == DevelopStatusType.Showrunner;
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Association, Name, Representation];
     }
 
@@ -63,7 +69,9 @@ namespace Burcat.API.Market.Collectionables
 
         public Collocation(BurcatIdentifier<Avatar> owner, BurcatIdentifier<Item> item, int axisX, int axisY, int axisZ, int width, int height) { Owner = owner; Item = item; AxisX = axisX; AxisY = axisY; AxisZ = axisZ; Width = width; Height = height; }
 
-        bool IInterfaceObject.ShouldManage(BurcatIdentifier<Member>? member) => member is not null && InterfaceOptions.UseProvider(provider => (from a in provider.Get<Avatar>() where a == Owner select true).Any());
+        [NotBurcatInvokable]
+        public bool SetUp(Burcat.API.Development.OpeartionLevel operation, BurcatIdentifier<Member>? member) => false;
+
         public override object?[] GetBurcatConstructionValues() => [Owner, Item, AxisX, AxisY, AxisZ, Width, Height];
     }
 }
