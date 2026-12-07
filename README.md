@@ -1,6 +1,10 @@
 # Burcat.API
 Communication API for the Burcat application.
 
+Before exchanging API objects, initialize the protocol's built-in translations with
+`BurcatTranslator.LoadDefaults()`, then call `InterfaceOptions.AddBurcatTranslations()`
+to register the API's enumeration translations.
+
 ## Session authentication
 
 Authenticate each protocol request with `Session.BuildHeader(session.Token)`

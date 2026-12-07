@@ -93,6 +93,26 @@ namespace Burcat.API
             return GetBan(target) is not null;
         }
 
+        /// <summary>Returns the authenticated member's content ratings, subject to response authorization.</summary>
+        [AtomicAction]
+        [BurcatPermission(OpeartionLevel.SelectOnly)]
+        public BurcatList<Politeness> GetContentRatings()
+        {
+            if (InterfaceOptions.LocalSession.Value?.Owner.Value != Identifier)
+                throw new UnauthorizedAccessException("Only the member can inspect their content ratings.");
+            return [.. InterfaceOptions.Provider.Get<Politeness>().Where(value => (Guid)value.Owner == Identifier)];
+        }
+
+        /// <summary>Returns the authenticated member's owned factions, subject to response authorization.</summary>
+        [AtomicAction]
+        [BurcatPermission(OpeartionLevel.SelectOnly)]
+        public BurcatList<Faction> GetOwnedFactions()
+        {
+            if (InterfaceOptions.LocalSession.Value?.Owner.Value != Identifier)
+                throw new UnauthorizedAccessException("Only the member can inspect their owned factions.");
+            return [.. InterfaceOptions.Provider.Get<Faction>().Where(value => (Guid)value.Owner == Identifier)];
+        }
+
         [AtomicAction]
         [Burcat.API.Development.BurcatPermission(Burcat.API.Development.OpeartionLevel.SelectOnly)]
         public Pseudonym? GetPseudonym(Politeness tolerance) => (

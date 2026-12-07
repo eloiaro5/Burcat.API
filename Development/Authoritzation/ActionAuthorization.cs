@@ -46,6 +46,10 @@ namespace Burcat.API.Development
             ArgumentNullException.ThrowIfNull(resolvePersisted);
             if (method is null || method.IsStatic || isRollback) return true;
             if (!hasRequest) return false;
+            if (submitted is BeginTransactionChart or CommitTransactionChart or RollbackTransactionChart
+                && method.Name == nameof(BurcatChart.Acknowledge) && method.GetParameters().Length == 0
+                && method.DeclaringType is Type declaringType && typeof(BurcatChart).IsAssignableFrom(declaringType)
+                && declaringType.IsInstanceOfType(submitted)) return true;
             BurcatPermissionAttribute? attribute = method.GetCustomAttribute<BurcatPermissionAttribute>(inherit: true);
             if (attribute is null) return trusted;
             if (submitted is not IInterfaceObject && attribute.Permissions == OpeartionLevel.SelectOnly

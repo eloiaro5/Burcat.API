@@ -1,5 +1,6 @@
 using BurcatProtocol;
 using BurcatProtocol.Annotations;
+using Burcat.API.Development;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -23,6 +24,21 @@ namespace Burcat.API
         /// <summary>The stable package identity shared by this API's protocol headers.</summary>
         [NotBurcatInvokable]
         public static Guid PackageID { get; } = new("857db356-c68c-4e30-8867-c834236501be");
+
+        /// <summary>Registers the protocol translations for Burcat API enumeration values.</summary>
+        /// <remarks>Call after loading the protocol's default translations and before exchanging API objects.</remarks>
+        [NotBurcatInvokable]
+        public static void AddBurcatTranslations()
+        {
+            BurcatTranslator.Add<OpeartionLevel>(new Guid("3b792e95-21e4-40f4-9332-4e8869dd62cb"));
+            BurcatTranslator.Add<LanguagePoliteness>(new Guid("af700ecb-d1bf-4444-b208-4dd11b839147"));
+            BurcatTranslator.Add<RacismPoliteness>(new Guid("9682bf8f-e6c8-4774-88e0-ad1ac6e4a6f7"));
+            BurcatTranslator.Add<SexualityPoliteness>(new Guid("437f77b6-7da1-43d6-a883-ef10402e5428"));
+            BurcatTranslator.Add<ViolencePoliteness>(new Guid("15b4d9da-877e-4af8-ae2d-f5521e16e285"));
+            BurcatTranslator.Add<SubstanceUsePoliteness>(new Guid("2785f52a-48d0-4aec-8c7c-6381ea97cf15"));
+            BurcatTranslator.Add<GamblingPoliteness>(new Guid("efcbf76f-985e-471f-9435-a5dba5a7f88f"));
+            BurcatTranslator.Add<DisturbingThemesPoliteness>(new Guid("ec442cda-a779-461d-914a-a97f3ab24a61"));
+        }
 
         public static AsyncLocal<IBurcatQueryProvider?> LocalProvider { get; } = new();
         /// <summary>The authenticated session for the current provider invocation, restored when the invocation completes.</summary>
