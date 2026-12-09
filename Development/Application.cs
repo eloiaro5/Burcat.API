@@ -31,6 +31,9 @@ namespace Burcat.API.Development
         public BurcatIdentifier<Image>? Icon { get; set; }
         [Length(32, 8192)]
         public string Description { get; set; }
+        /// <summary>The HTTPS URL of the page embedded for this application, or null if none is configured.</summary>
+        [BurcatCustomValidation(typeof(DataValidator), nameof(DataValidator.ValidateEmbeddedPageUrl))]
+        public string? EmbeddedPageUrl { get; set; }
 
         public Application(BurcatIdentifier<DevOps> owner, string name, BurcatIdentifier<Image>? icon, string description) { Owner = owner; Name = name; Icon = icon; Description = description; }
 

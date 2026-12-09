@@ -13,6 +13,14 @@ namespace Burcat.API
 {
     public static partial class DataValidator
     {
+        /// <summary>Validates an optional absolute HTTPS URL for an embedded application page.</summary>
+        public static ValidationResult? ValidateEmbeddedPageUrl(string? url)
+        {
+            if (url is null || (url == url.Trim() && Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttps && string.IsNullOrEmpty(uri.UserInfo)))
+                return ValidationResult.Success;
+            return new ValidationResult("The embedded page URL must be an absolute HTTPS URL without credentials.");
+        }
+
         public static ValidationResult? ValidatePermissionGrantPermission(PermissionGrant grant)
         {
             Permission? permission = InterfaceLookup.TryFind(grant.Permission);
